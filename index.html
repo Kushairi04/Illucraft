@@ -1,11 +1,15 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Illucai – Vector Editor</title>
+<title>Illucai – Vector &amp; AI Editor</title>
+<meta name="application-name" content="Illucai">
+<meta name="apple-mobile-web-app-title" content="Illucai">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#12151c">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="manifest" id="manifestLink" href="/manifest.webmanifest">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%237c5cff'/%3E%3Cpath d='M20 46L32 16l12 30M24 37h16' fill='none' stroke='%23fff' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" id="appFavicon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%238b5cf6'/%3E%3Cstop offset='100%25' stop-color='%235b21b6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M14 21C22 12 42 12 50 21' fill='none' stroke='%2338bdf8' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='14' cy='21' r='2.8' fill='%2338bdf8'/%3E%3Ccircle cx='50' cy='21' r='2.8' fill='%2338bdf8'/%3E%3Crect x='29.2' y='11.2' width='5.6' height='5.6' rx='1.2' fill='%23fff' stroke='%2338bdf8' stroke-width='1.8'/%3E%3Cpath d='M20 48L32 19l12 29M24.2 39.5h15.6' fill='none' stroke='%23fff' stroke-width='4.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='31.5' r='2.5' fill='%23fbbf24'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" id="appleIcon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%238b5cf6'/%3E%3Cstop offset='100%25' stop-color='%235b21b6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M14 21C22 12 42 12 50 21' fill='none' stroke='%2338bdf8' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='14' cy='21' r='2.8' fill='%2338bdf8'/%3E%3Ccircle cx='50' cy='21' r='2.8' fill='%2338bdf8'/%3E%3Crect x='29.2' y='11.2' width='5.6' height='5.6' rx='1.2' fill='%23fff' stroke='%2338bdf8' stroke-width='1.8'/%3E%3Cpath d='M20 48L32 19l12 29M24.2 39.5h15.6' fill='none' stroke='%23fff' stroke-width='4.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='31.5' r='2.5' fill='%23fbbf24'/%3E%3C/svg%3E">
 <style>
 :root{--bg:#0d0f14;--p:#171a22;--p2:#1e222d;--p3:#13161d;--l:#262b37;--b:#343b4a;--t:#e9ebf2;--m:#8a92a6;--a:#7c5cff;--ah:#6a48f5;--ok:#22c55e;--warn:#f59e0b;--guide:#00e5ff;--smart:#ff2e93}
 *{box-sizing:border-box}html,body{height:100%;margin:0}
@@ -14,6 +18,7 @@ body{background:var(--bg);color:var(--t);font:12.5px/1.4 system-ui,-apple-system
 /* Top Application Header */
 header{display:flex;gap:5px;align-items:center;padding:5px 10px;background:var(--p);border-bottom:1px solid var(--l);flex-wrap:wrap;z-index:20}
 header b{font:700 15px Georgia,serif;letter-spacing:.2px;margin-right:4px;display:flex;align-items:center;gap:6px;color:#fff}
+header b svg.brand-ico{width:22px;height:22px;flex-shrink:0;border-radius:6px;box-shadow:0 2px 6px rgba(124,92,255,.45)}
 header b span.badge{font:600 9.5px system-ui;background:rgba(124,92,255,.2);color:#c3b5ff;padding:1.5px 6px;border-radius:99px;border:1px solid rgba(124,92,255,.4)}
 .sep{width:1px;height:18px;background:var(--l);margin:0 2px}
 button,select,input{font:inherit;color:var(--t);background:var(--l);border:1px solid var(--b);border-radius:5px;padding:4px 8px;transition:background .12s,border-color .12s}
@@ -160,12 +165,23 @@ dialog p{margin:0 0 12px;color:#c5cad8;white-space:pre-line;line-height:1.5}
 
 <!-- Top Header Bar -->
 <header>
-<b>Illucai <span class="badge">PWA</span></b>
+<b>
+  <svg class="brand-ico" viewBox="0 0 64 64" aria-hidden="true">
+    <defs><linearGradient id="illuBrandG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#8b5cf6"/><stop offset="100%" stop-color="#5b21b6"/></linearGradient></defs>
+    <rect width="64" height="64" rx="16" fill="url(#illuBrandG)"/>
+    <path d="M14 21C22 12 42 12 50 21" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round"/>
+    <circle cx="14" cy="21" r="2.8" fill="#38bdf8"/><circle cx="50" cy="21" r="2.8" fill="#38bdf8"/>
+    <rect x="29.2" y="11.2" width="5.6" height="5.6" rx="1.2" fill="#fff" stroke="#38bdf8" stroke-width="1.8"/>
+    <path d="M20 48L32 19l12 29M24.2 39.5h15.6" fill="none" stroke="#fff" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="32" cy="31.5" r="2.6" fill="#fbbf24"/>
+  </svg>
+  Illucai <span class="badge">PWA</span>
+</b>
 <button id=bn title="Home / New Document Presets (Ctrl+N)">Home / New…</button>
 <button id=bo title="Open Project">Open</button>
 <button id=bs title="Save Project (Ctrl+S)">Save</button>
 <span class="sep"></span>
-<button id=bai class="ai-btn" title="Import Adobe Illustrator (.ai, .eps) or PDF">✦ Import .AI / PDF</button>
+<button id=bai class="ai-btn" title="Import Adobe Illustrator (.ai, .ait, .eps) or PDF">✦ Import .AI / PDF</button>
 <button id=bimg title="Place Image (PNG, JPG, WebP, GIF, SVG)">🖼 Place Image</button>
 <button id=bi title="Import SVG vector file">Import SVG</button>
 <select id=exp title="Export Artwork"><option value="">Export…</option><option value=svg>SVG</option><option value=png1>PNG 1x</option><option value=png2>PNG 2x</option><option value=png4>PNG 4x</option><option value=jpg2>JPG 2x</option><option value=webp2>WebP 2x</option><option value=pdf>PDF</option><option value=ai>AI (PDF-compatible)</option></select>
@@ -193,7 +209,7 @@ dialog p{margin:0 0 12px;color:#c5cad8;white-space:pre-line;line-height:1.5}
 <input type=file id=fo hidden accept=".illucai,.illucraft,.json">
 <input type=file id=fi hidden accept=".svg,image/svg+xml" multiple>
 <input type=file id=fim hidden accept="image/*,.svg,.png,.jpg,.jpeg,.webp,.gif,.bmp,.avif" multiple>
-<input type=file id=fai hidden accept=".ai,.pdf,.eps,application/pdf,application/illustrator,application/postscript" multiple>
+<input type=file id=fai hidden accept=".ai,.ait,.eps,.pdf,application/vnd.adobe.illustrator,application/illustrator,application/postscript,application/pdf" multiple>
 </header>
 
 <!-- Context-Sensitive Control Bar -->
@@ -423,7 +439,10 @@ dialog p{margin:0 0 12px;color:#c5cad8;white-space:pre-line;line-height:1.5}
 
 <!-- New Document / Home Screen Presets Modal -->
 <dialog id="dlgNew" style="width:540px">
-  <h3>Welcome to Illucai — New Document</h3>
+  <h3 style="display:flex;align-items:center;gap:8px">
+    <svg width="24" height="24" viewBox="0 0 64 64" style="border-radius:6px;flex-shrink:0"><rect width="64" height="64" rx="16" fill="#7c5cff"/><path d="M14 21C22 12 42 12 50 21" fill="none" stroke="#38bdf8" stroke-width="2.5"/><path d="M20 48L32 19l12 29M24.2 39.5h15.6" fill="none" stroke="#fff" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="31.5" r="2.6" fill="#fbbf24"/></svg>
+    Welcome to Illucai — New Document
+  </h3>
   <p style="margin-bottom:8px">Choose a preset or customize artboards, orientation, bleed, units, and color mode:</p>
   <div class="preset-grid" id="presetGrid">
     <div class="preset-card on" data-w="800" data-h="600" data-u="px" data-c="RGB" data-b="0" data-n="Web Canvas"><strong>Web Canvas</strong><span>800 × 600 px · RGB</span></div>
@@ -2190,246 +2209,46 @@ let dp;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$('#in
 $('#inst').onclick=async()=>{if(dp){dp.prompt();await dp.userChoice;dp=null;$('#inst').hidden=true}};
 if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
 (function ensureManifest(){
-  fetch('/manifest.webmanifest').then(r=>{if(!r.ok)throw 0}).catch(()=>{
-    const m={name:'Illucai – Vector Editor',short_name:'Illucai',start_url:'.',display:'standalone',background_color:'#0d0f14',theme_color:'#12151c',icons:[{src:$('link[rel="icon"]').href,sizes:'192x192',type:'image/svg+xml'}]};
+  const svgIcon=$('#appFavicon').href;
+  const makePngIcon=sz=>new Promise(res=>{
+    const im=new Image();
+    im.onload=()=>{const c=document.createElement('canvas');c.width=sz;c.height=sz;c.getContext('2d').drawImage(im,0,0,sz,sz);res(c.toDataURL('image/png'))};
+    im.onerror=()=>res(svgIcon);
+    im.src=svgIcon;
+  });
+  fetch('/manifest.webmanifest').then(r=>{if(!r.ok)throw 0}).catch(async()=>{
+    const[p192,p512]=await Promise.all([makePngIcon(192),makePngIcon(512)]);
+    $('#appleIcon').href=p192;
+    const m={
+      name:'Illucai',
+      short_name:'Illucai',
+      description:'Illucai — Vector & Adobe Illustrator (.ai) PWA Editor',
+      start_url:'.',
+      display:'standalone',
+      background_color:'#0d0f14',
+      theme_color:'#12151c',
+      icons:[
+        {src:p192,sizes:'192x192',type:'image/png',purpose:'any maskable'},
+        {src:p512,sizes:'512x512',type:'image/png',purpose:'any maskable'},
+        {src:svgIcon,sizes:'any',type:'image/svg+xml'}
+      ]
+    };
     $('#manifestLink').href='data:application/manifest+json;charset=utf-8,'+encodeURIComponent(JSON.stringify(m));
   });
 })();
 
 // ---- Fonts
-const FB={s:'sans-serif',f:'serif',d:'sans-serif',h:'cursive',m:'monospace'},CAT={s:'Modern sans-serif',f:'Serif',d:'Display and headlines',h:'Handwriting',m:'Monospace'},LD=new Set(),CUS={};
-const WN={300:'Light',400:'Regular',500:'Medium',600:'Semibold',700:'Bold',800:'Extra bold'};
-const W6=[300,400,500,600,700,800],FONTS=[['Inter','s',W6],['Geist','s',W6],['Plus Jakarta Sans','s',W6],['Bricolage Grotesque','s',W6],['Instrument Sans','s',[400,500,600,700]],['Figtree','s',W6],['Manrope','s',W6],['Outfit','s',W6],['Sora','s',W6],['Space Grotesk','s',[300,400,500,600,700]],['DM Sans','s',[300,400,500,600,700]],['Lexend','s',[300,400,500,600,700]],['Poppins','s',W6],['Montserrat','s',W6],['Arial','s',[400,700],1],['Verdana','s',[400,700],1],
-['Fraunces','f',W6],['Instrument Serif','f',[400]],['Playfair Display','f',[400,500,600,700,800]],['DM Serif Display','f',[400]],['Lora','f',[400,500,600,700]],['Merriweather','f',[300,400,700]],['Georgia','f',[400,700],1],['Times New Roman','f',[400,700],1],
-['Unbounded','d',W6],['Syne','d',[400,500,600,700,800]],['Bebas Neue','d',[400]],['Anton','d',[400]],['Righteous','d',[400]],
-['Pacifico','h',[400]],['Caveat','h',[400,500,600,700]],['Dancing Script','h',[400,500,600,700]],['Permanent Marker','h',[400]],
-['Geist Mono','m',[300,400,500,600,700]],['JetBrains Mono','m',W6],['Space Mono','m',[400,700]],['Courier New','m',[400,700],1]];
-const stack=n=>{const f=FONTS.find(x=>x[0]===n);return`'${n}', ${FB[f?f[1]:'s']}`};
-const fam1=el=>(el.getAttribute('font-family')||'').split(',')[0].replace(/['"]/g,'').trim();
-const gUrl=(n,ws)=>`https://fonts.googleapis.com/css2?family=${n.replace(/ /g,'+')}:wght@${[...ws].sort((a,b)=>a-b).join(';')}&display=swap`;
-function loadFont(n){const f=FONTS.find(x=>x[0]===n);if(!f||f[3]||LD.has(n))return;LD.add(n);const l=document.createElement('link');l.rel='stylesheet';l.href=gUrl(n,f[2]);l.onload=()=>setTimeout(sync,400);document.head.appendChild(l)}
-function loadUsed(){art.querySelectorAll('text').forEach(t=>loadFont(fam1(t)))}
-function fillW(n,keep){const f=FONTS.find(x=>x[0]===n),ws=f?f[2]:[400,700],w=$('#fw');w.innerHTML='';ws.forEach(v=>w.append(new Option(`${v} ${WN[v]||''}`,v)));w.value=ws.includes(+keep)?+keep:ws.includes(400)?400:ws[0]}
-function applyText(){const t=sel.flatMap(x=>x.tagName==='g'?[...x.querySelectorAll('text')]:x.tagName==='text'?[x]:[]);t.forEach(el=>{el.setAttribute('font-family',stack($('#ff').value));el.setAttribute('font-weight',$('#fw').value);el.setAttribute('font-style',$('#it').checked?'italic':'normal')});if(t.length)drawUI();return t.length>0}
-const ffS=$('#ff');for(const c in CAT){const g=document.createElement('optgroup');g.label=CAT[c];FONTS.filter(f=>f[1]===c).forEach(f=>g.append(new Option(f[0]+(f[3]?' (system)':''),f[0])));ffS.append(g)}
-const cg=document.createElement('optgroup');cg.id='cg';cg.label='My fonts';ffS.append(cg);ffS.value='Inter';fillW('Inter',400);loadFont('Inter');
-ffS.addEventListener('change',()=>{const n=ffS.value;loadFont(n);fillW(n,$('#fw').value);applyText()&&commit()});
-$('#fw').addEventListener('change',()=>applyText()&&commit());$('#it').addEventListener('change',()=>applyText()&&commit());
-const rd=f=>new Promise(r=>{const x=new FileReader();x.onload=()=>r(x.result);x.readAsDataURL(f)});
-const idb=()=>new Promise((r,j)=>{const q=indexedDB.open('illucai',1);q.onupgradeneeded=()=>q.result.createObjectStore('fonts',{keyPath:'name'});q.onsuccess=()=>r(q.result);q.onerror=j});
-async function idbPut(o){(await idb()).transaction('fonts','readwrite').objectStore('fonts').put(o)}
-async function idbAll(){const d=await idb();return new Promise(r=>{const q=d.transaction('fonts').objectStore('fonts').getAll();q.onsuccess=()=>r(q.result)})}
-async function addCustom(name,uri,pick){const f=new FontFace(name,`url(${uri})`);await f.load();document.fonts.add(f);CUS[name]=uri;if(![...cg.children].some(o=>o.value===name))cg.append(new Option(name,name));if(pick){ffS.value=name;fillW(name,400);applyText()&&commit()}}
-$('#bfont').onclick=()=>$('#ffile').click();
-$('#ffile').onchange=async e=>{for(const f of e.target.files){const uri=await rd(f),name=f.name.replace(/\.[^.]+$/,'').replace(/[^\w ]+/g,' ').trim()||'My font';try{await addCustom(name,uri,true);await idbPut({name,uri})}catch{uiAlert('Could not read font "'+f.name+'".','Font Upload')}}e.target.value=''};
-idbAll().then(a=>a.forEach(o=>addCustom(o.name,o.uri))).catch(()=>{});
-async function fontStyle(){let css='';const U={};art.querySelectorAll('text').forEach(t=>{const n=fam1(t);(U[n]=U[n]||new Set()).add(+t.getAttribute('font-weight')||400)});
- for(const n in U){if(CUS[n]){css+=`@font-face{font-family:'${n}';src:url(${CUS[n]})}`;continue}
-  const f=FONTS.find(x=>x[0]===n);if(!f||f[3])continue;let ws=[...U[n]].filter(w=>f[2].includes(w));if(!ws.length)ws=[f[2].includes(400)?400:f[2][0]];
-  const t=await(await fetch(gUrl(n,ws))).text();
-  for(const b of t.split('/*').filter(b=>/^\s*latin(-ext)?\s*\*\//.test(b))){let c='/*'+b;for(const m of[...c.matchAll(/url\((https:[^)]+)\)/g)])c=c.replace(m[1],await rd(await(await fetch(m[1])).blob()));css+=c}}
- return css}
-
-// ---- Gradients, Decorations, Align, Copy, Pathfinder
-const gd=mk('defs');svg.appendChild(gd);
-const gid=sp=>'g'+[...sp].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,7);
-function ensureG(sp){const id=gid(sp);if(!gd.querySelector('#'+id)){const[t,c1,c2,a]=sp.split('|'),r=+a*Math.PI/180,x=Math.cos(r)/2,y=Math.sin(r)/2,g=t==='r'?mk('radialGradient',{id,cx:.5,cy:.5,r:.5}):mk('linearGradient',{id,x1:.5-x,y1:.5-y,x2:.5+x,y2:.5+y});g.append(mk('stop',{offset:0,'stop-color':c1}),mk('stop',{offset:1,'stop-color':c2}));gd.append(g)}return id}
-function ensureC(sp){const id='c'+gid(sp).slice(1);if(!gd.querySelector('#'+id)){const[k,...r]=sp.split('|'),c=mk('clipPath',{id}),q=mk('path',{d:r.join('|')});if(k==='E')q.setAttribute('clip-rule','evenodd');c.append(q);gd.append(c)}return id}
-function regen(){gd.innerHTML='';art.querySelectorAll('[data-g]').forEach(e=>ensureG(e.dataset.g));art.querySelectorAll('[data-clip]').forEach(e=>e.setAttribute('clip-path',`url(#${ensureC(e.dataset.clip)})`))}
-function setG(el){const sp=[$('#ft').value,$('#fill').value,$('#fill2').value,+$('#ga').value||0].join('|');el.dataset.g=sp;el.setAttribute('fill',`url(#${ensureG(sp)})`)}
-function gfill(el){if($('#ft').value!=='s'&&el.getAttribute('fill')!=='none')setG(el)}
-function fillTo(el){if($('#fnone').checked){delete el.dataset.g;el.setAttribute('fill','none')}else if($('#ft').value==='s'){delete el.dataset.g;el.setAttribute('fill',$('#fill').value)}else setG(el)}
-function deco(el){if(el.tagName==='image'||el.tagName==='g')return;el.setAttribute('stroke-linecap',$('#cap').value);el.setAttribute('stroke-linejoin',$('#join').value);el.setAttribute('stroke-miterlimit',$('#ml').value);if($('#dash').value)el.setAttribute('stroke-dasharray',$('#dash').value);if($('#bm').value)el.style.mixBlendMode=$('#bm').value;if(el.tagName==='rect'&&+$('#rr').value){el.setAttribute('rx',$('#rr').value);el.setAttribute('ry',$('#rr').value)}gfill(el)}
-['#fill','#fnone','#ft','#fill2','#ga'].forEach(q=>{const e=$(q);e.addEventListener('input',()=>{updateDualSwatch();sel.flatMap(x=>x.tagName==='g'?[...x.querySelectorAll('*')]:[x]).forEach(fillTo);drawUI();renderControlBar()});e.addEventListener('change',()=>sel.length&&commit())});
-$('#gradRev').onclick=()=>{const c1=$('#fill').value;$('#fill').value=$('#fill2').value;$('#fill2').value=c1;if($('#ft').value==='s')$('#ft').value='l';$('#fill').dispatchEvent(new Event('input'));if(sel.length)commit()};
-$('#beye').onclick=async()=>{if(!window.EyeDropper)return uiAlert('This browser does not support the Eyedropper API (try Chrome or Edge).','Eyedropper');try{const r=await new EyeDropper().open();$('#fill').value=r.sRGBHex;$('#fnone').checked=false;$('#ft').value='s';updateDualSwatch();sel.flatMap(x=>x.tagName==='g'?[...x.querySelectorAll('*')]:[x]).forEach(fillTo);drawUI();if(sel.length)commit()}catch{}};
-function rdp(P,e){if(P.length<3)return P;let m=0,k=0;const a=P[0],b=P.at(-1),dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy)||1;for(let i=1;i<P.length-1;i++){const d=Math.abs(dy*P[i].x-dx*P[i].y+b.x*a.y-b.y*a.x)/L;if(d>m){m=d;k=i}}return m>e?[...rdp(P.slice(0,k+1),e).slice(0,-1),...rdp(P.slice(k),e)]:[a,b]}
-function smooth(P){let d=`M${n3(P[0].x)} ${n3(P[0].y)}`;for(let i=0;i<P.length-1;i++){const p0=P[i-1]||P[i],p1=P[i],p2=P[i+1],p3=P[i+2]||p2;d+=`C${n3(p1.x+(p2.x-p0.x)/6)} ${n3(p1.y+(p2.y-p0.y)/6)} ${n3(p2.x-(p3.x-p1.x)/6)} ${n3(p2.y-(p3.y-p1.y)/6)} ${n3(p2.x)} ${n3(p2.y)}`}return d}
-
-async function align(k){if(!sel.length)return;const ab=curAb(),bs=sel.map(bb),B=sel.length===1?{x:ab.x,y:ab.y,X:ab.x+ab.w,Y:ab.y+ab.h}:sbb(),mv=(i,dx,dy)=>{const m=getM(sel[i]);m[4]+=dx;m[5]+=dy;setM(sel[i],m)};
- if(k==='dh'||k==='dv'){if(sel.length<3)return uiAlert('Distribute requires at least 3 selected objects.','Align');const h=k==='dh',sz=i=>h?bs[i].X-bs[i].x:bs[i].Y-bs[i].y,o=sel.map((_,i)=>i).sort((a,b)=>h?bs[a].x-bs[b].x:bs[a].y-bs[b].y),gap=((h?B.X-B.x:B.Y-B.y)-o.reduce((t,i)=>t+sz(i),0))/(o.length-1);let c=h?B.x:B.y;o.forEach(i=>{mv(i,h?c-bs[i].x:0,h?0:c-bs[i].y);c+=sz(i)+gap});return}
- sel.forEach((_,i)=>{const b=bs[i],dx=k==='l'?B.x-b.x:k==='r'?B.X-b.X:k==='cx'?(B.x+B.X-b.x-b.X)/2:0,dy=k==='t'?B.y-b.y:k==='b'?B.Y-b.Y:k==='cy'?(B.y+B.Y-b.y-b.Y)/2:0;mv(i,dx,dy)})}
-document.querySelectorAll('[data-al]').forEach(b=>b.onclick=async()=>{if(sel.length){await align(b.dataset.al);commit()}});
-['#px','#py','#pw','#ph'].forEach(q=>$(q).addEventListener('change',()=>{if(!sel.length)return;const b=sbb(),x=fromU($('#px').value),y=fromU($('#py').value),w=fromU($('#pw').value),h=fromU($('#ph').value),sx=w>0?w/(b.X-b.x||1):1,sy=h>0?h/(b.Y-b.y||1):1;sel.forEach(el=>setM(el,mul([1,0,0,1,x,y],mul([sx,0,0,sy,0,0],mul([1,0,0,1,-b.x,-b.y],getM(el))))));commit()}));
-const copy=cut=>{if(!sel.length)return;try{localStorage.setItem('illucai_clip',JSON.stringify(sel.map(e=>e.outerHTML)))}catch{}if(cut)run('del')};
-function paste(){let a=[];try{a=JSON.parse(localStorage.getItem('illucai_clip')||'[]')}catch{}if(!a.length)return;const t=mk('g');t.innerHTML=a.join('');sel=[...t.children].map(c=>{const m=getM(c);m[4]+=14;m[5]+=14;setM(c,m);art.appendChild(c);return c});commit()}
-
-async function bool(op){
-  if(sel.length<2)return uiAlert('Select at least 2 shapes for Pathfinder.','Pathfinder');
-  try{if(!window.paper){await new Promise((r,j)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/paper.js/0.12.18/paper-core.min.js';s.onload=r;s.onerror=j;document.head.appendChild(s)});paper.setup(document.createElement('canvas'))}}catch{return uiAlert('Internet access is needed once to load the Pathfinder library.','Pathfinder')}
-  const z=[...art.children],els=sel.filter(e=>/^(path|rect|ellipse|circle|polygon)$/.test(e.tagName)).sort((a,b)=>z.indexOf(a)-z.indexOf(b));
-  if(els.length<2)return uiAlert('Pathfinder works only on vector shapes and paths (not text, images, or groups).','Pathfinder');
-  try{
-    const its=els.map(e=>{let it=paper.project.importSVG(e.cloneNode(true),{insert:false});if(it.toPath)it=it.toPath(false);return it});
-    if(op==='divide'){
-      const pieces=[];
-      const a=its[0],b=its[1];
-      [{item:a.subtract(b,{insert:false}),src:els[0]},{item:a.intersect(b,{insert:false}),src:els[1]},{item:b.subtract(a,{insert:false}),src:els[1]}].forEach(({item,src})=>{
-        if(item&&item.pathData&&item.area>0.1){
-          const n=mk('path',{d:item.pathData,fill:src.getAttribute('fill')||'#7c5cff',stroke:src.getAttribute('stroke')||'none','stroke-width':src.getAttribute('stroke-width')||1,opacity:src.getAttribute('opacity')||1});
-          pieces.push(n);
-        }
-      });
-      if(!pieces.length)return uiAlert('Nothing to divide.','Pathfinder');
-      const g=mk('g');g.dataset.name='Divided Shapes';
-      pieces.forEach(p=>g.appendChild(p));
-      els.forEach(e=>e.remove());art.appendChild(g);sel=[g];commit();
-      toast(`Divided into ${pieces.length} separate vector pieces!`);
-      return;
-    }
-    let r=its[0];for(let i=1;i<its.length;i++)r=r[op](its[i],{insert:false});
-    const d=r.pathData;if(!d)return uiAlert('The resulting shape is empty.','Pathfinder');
-    const b=els[0],n=mk('path',{d,fill:b.getAttribute('fill')||'#000',stroke:b.getAttribute('stroke')||'none','stroke-width':b.getAttribute('stroke-width')||1,opacity:b.getAttribute('opacity')||1});
-    if(b.dataset.g)n.dataset.g=b.dataset.g;
-    els.forEach(e=>e.remove());art.appendChild(n);sel=[n];commit();
-  }catch(err){uiAlert('Pathfinder failed: '+err.message,'Pathfinder')}
-}
-document.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>bool(b.dataset.b));
-
-// ---- Image Import, Replace, Fit, & Vector Tracer
-async function placeImageFile(f,offsetIdx=0){
-  if(!f)return;
-  if(f.name&&f.name.toLowerCase().endsWith('.svg'))return impSvg(f);
-  const u=await rd(f),ab=curAb();
-  return new Promise(res=>{
-    const im=new Image();
-    im.onload=()=>{
-      if(replaceTarget&&art.contains(replaceTarget)){
-        replaceTarget.setAttribute('href',u);
-        replaceTarget.setAttributeNS(XL,'xlink:href',u);
-        replaceTarget.dataset.nw=im.naturalWidth||im.width;
-        replaceTarget.dataset.nh=im.naturalHeight||im.height;
-        replaceTarget.dataset.name=f.name.replace(/\.[^.]+$/,'');
-        sel=[replaceTarget];replaceTarget=null;commit();toast('Image replaced.');res();return;
-      }
-      replaceTarget=null;
-      const nw=im.naturalWidth||im.width||200,nh=im.naturalHeight||im.height||200;
-      const k=Math.min(1,(ab.w*.8)/nw,(ab.h*.8)/nh);
-      const iw=+(nw*k).toFixed(2),ih=+(nh*k).toFixed(2);
-      const el=mk('image',{
-        x:+(ab.x+(ab.w-iw)/2+offsetIdx*16).toFixed(2),
-        y:+(ab.y+(ab.h-ih)/2+offsetIdx*16).toFixed(2),
-        width:iw,height:ih,preserveAspectRatio:'none'
-      });
-      el.setAttribute('href',u);
-      el.setAttributeNS(XL,'xlink:href',u);
-      el.dataset.nw=nw;el.dataset.nh=nh;
-      if(f.name)el.dataset.name=f.name.replace(/\.[^.]+$/,'');
-      art.appendChild(el);sel=[el];commit();
-      toast(`Placed "${el.dataset.name||'Image'}" (${nw}×${nh})`);
-      res(el);
-    };
-    im.onerror=()=>{replaceTarget=null;uiAlert(`Could not load image "${f.name||'clipboard'}".`,'Image Import');res()};
-    im.src=u;
-  });
-}
-
-$('#bimg').onclick=()=>{replaceTarget=null;$('#fim').click()};
-$('#fim').onchange=async e=>{
-  const files=[...e.target.files];e.target.value='';
-  for(let i=0;i<files.length;i++)await placeImageFile(files[i],i);
-};
-$('#imgRep').onclick=()=>{if(sel[0]?.tagName==='image'){replaceTarget=sel[0];$('#fim').click()}};
-$('#imgOrig').onclick=()=>{
-  const el=sel[0];if(!el||el.tagName!=='image')return;
-  const nw=+el.dataset.nw||+el.getAttribute('width'),nh=+el.dataset.nh||+el.getAttribute('height');
-  const cx_=+el.getAttribute('x')+ +el.getAttribute('width')/2,cy_=+el.getAttribute('y')+ +el.getAttribute('height')/2;
-  A_(el,{x:+(cx_-nw/2).toFixed(2),y:+(cy_-nh/2).toFixed(2),width:nw,height:nh});commit();
-};
-$('#imgFit').onclick=()=>{
-  const el=sel[0],ab=curAb();if(!el||el.tagName!=='image')return;
-  const nw=+el.dataset.nw||+el.getAttribute('width'),nh=+el.dataset.nh||+el.getAttribute('height');
-  const k=Math.min(ab.w/nw,ab.h/nh),iw=+(nw*k).toFixed(2),ih=+(nh*k).toFixed(2);
-  setM(el,[1,0,0,1,0,0]);
-  A_(el,{x:+(ab.x+(ab.w-iw)/2).toFixed(2),y:+(ab.y+(ab.h-ih)/2).toFixed(2),width:iw,height:ih});commit();
-};
-$('#imgTrace').onclick=async()=>{
-  const el=sel[0];if(!el||el.tagName!=='image')return;
-  const href=el.getAttribute('href')||el.getAttributeNS(XL,'href');if(!href)return;
-  toast('Tracing bitmap to vector paths…',0);
-  const im=new Image();
-  await new Promise(r=>{im.onload=r;im.src=href});
-  const maxS=180,sc=Math.min(1,maxS/Math.max(im.width,im.height));
-  const cw=Math.max(8,Math.round(im.width*sc)),ch=Math.max(8,Math.round(im.height*sc));
-  const c=document.createElement('canvas');c.width=cw;c.height=ch;
-  const g=c.getContext('2d');g.drawImage(im,0,0,cw,ch);
-  const d=g.getImageData(0,0,cw,ch).data;
-  let hasAlpha=false;for(let i=3;i<d.length;i+=16)if(d[i]<200){hasAlpha=true;break}
-  const on=(x,y)=>{
-    if(x<0||y<0||x>=cw||y>=ch)return 0;
-    const i=(y*cw+x)*4;
-    if(hasAlpha)return d[i+3]>128?1:0;
-    const lum=.299*d[i]+.587*d[i+1]+.114*d[i+2];
-    return lum<145?1:0;
-  };
-  const vis=new Uint8Array(cw*ch),contours=[];
-  const dirs=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]];
-  for(let y=1;y<ch-1;y++){
-    for(let x=1;x<cw-1;x++){
-      if(on(x,y)&&!on(x-1,y)&&!vis[y*cw+x]){
-        const pts=[];let cx_=x,cy_=y,bd=4,steps=0;
-        do{
-          vis[cy_*cw+cx_]=1;pts.push({x:cx_,y:cy_});
-          let found=false;
-          for(let k=0;k<8;k++){
-            const nd=(bd+k)%8,nx=cx_+dirs[nd][0],ny=cy_+dirs[nd][1];
-            if(on(nx,ny)){cx_=nx;cy_=ny;bd=(nd+5)%8;found=true;break}
-          }
-          if(!found)break;
-        }while((cx_!==x||cy_!==y)&&++steps<8000);
-        if(pts.length>=6)contours.push(pts);
-      }
-    }
-  }
-  if(!contours.length){toast('');return uiAlert('Could not find high-contrast shapes to trace in this image.','Vector Trace')}
-  const ix=+el.getAttribute('x')||0,iy=+el.getAttribute('y')||0,iw=+el.getAttribute('width')||cw,ih=+el.getAttribute('height')||ch;
-  const sx=iw/cw,sy=ih/ch;
-  let pathD='';
-  for(const cPts of contours){
-    const mapped=cPts.map(p=>({x:ix+p.x*sx,y:iy+p.y*sy}));
-    const simp=rdp(mapped,1.1);
-    if(simp.length>=3)pathD+=smooth(simp)+'Z ';
-  }
-  const vec=mk('path',{d:pathD.trim(),fill:$('#fill').value,stroke:'none','fill-rule':'evenodd'});
-  setM(vec,getM(el));
-  vec.dataset.name=(el.dataset.name||'Traced')+' (Vector)';
-  art.appendChild(vec);sel=[vec];commit();
-  toast(`Vectorized into ${contours.length} path contour(s)!`,3500);
-};
-
-['#gr','#gs'].forEach(q=>$(q).addEventListener('input',view));$('#bhelp').onclick=()=>$('#dh').showModal();
-
-// ---- Right-Click Context Menu
-const cm=$('#cm'),mod=/Mac|iPhone|iPad/.test(navigator.platform)?'⌘':'Ctrl+';
-function closeCm(){cm.style.display='none';cm.innerHTML=''}
-function menu(items,x,y){cm.innerHTML='';items.forEach(it=>{if(it==='-'){cm.append(document.createElement('hr'));return}const[l,k,f,on=true]=it,b=document.createElement('button');b.disabled=!on;b.innerHTML='<span></span><i></i>';b.firstChild.textContent=l;b.lastChild.textContent=k||'';b.onclick=()=>{closeCm();f()};cm.append(b)});
- cm.style.display='block';const r=cm.getBoundingClientRect();cm.style.left=Math.max(4,Math.min(x,innerWidth-r.width-4))+'px';cm.style.top=Math.max(4,Math.min(y,innerHeight-r.height-4))+'px'}
-svg.addEventListener('contextmenu',e=>{e.preventDefault();closeCm();
- if(pen){penEnd();return}
- const p=pt(e),el=hit(e.target);
- if(el){if(!sel.includes(el)){sel=[el];sync()}}
- else{const b=sel.length&&sbb();if(!(b&&p.x>=b.x&&p.x<=b.X&&p.y>=b.y&&p.y<=b.Y)&&!(e.target.dataset&&e.target.dataset.h)){sel=[];sync()}}
- let clip=false;try{clip=JSON.parse(localStorage.getItem('illucai_clip')||'[]').length>0}catch{}
- let it;
- if(sel.length){const hasG=sel.some(x=>x.tagName==='g'),shapes=sel.filter(x=>/^(path|rect|ellipse|circle|polygon)$/.test(x.tagName)).length>1,isImg=sel.length===1&&sel[0].tagName==='image';
-  it=[['Cut',mod+'X',()=>copy(true)],['Copy',mod+'C',()=>copy()],['Paste',mod+'V',paste,clip],['Duplicate / Transform Again',mod+'D',()=>run('dup')],['Delete','Del',()=>run('del')],'-',
-   ['Direct Select Anchors','A',()=>setTool('a'),sel.length===1&&!isImg],
-   ['Expand Object','',()=>$('#objExpand').click(),!isImg],
-   ['Convert to Grayscale','',()=>$('#bgray').click(),!isImg],'-',
-   ['Group',mod+'G',()=>run('grp'),sel.length>1],['Ungroup',mod+'Shift+G',()=>run('ung'),hasG],['Lock','',()=>run('lock')],'-',
-   ['Bring to front',mod+'Shift+]',()=>run('front')],['Bring forward',mod+']',()=>run('up')],['Send backward',mod+'[',()=>run('down')],['Send to back',mod+'Shift+[',()=>run('back')],'-',
-   ['Rotate 90°','',()=>run('r90')],['Flip horizontal','',()=>run('fh')],['Flip vertical','',()=>run('fv')]];
-  if(isImg)it.push('-',['Replace image…','',()=>$('#imgRep').click()],['Fit image to artboard','',()=>$('#imgFit').click()],['Trace image to vector','',()=>$('#imgTrace').click()]);
-  if(shapes)it.push('-',['Make Compound Path',mod+'8',()=>$('#cmpMake').click()],['Pathfinder: Unite','',()=>bool('unite')],['Pathfinder: Minus Front','',()=>bool('subtract')],['Pathfinder: Intersect','',()=>bool('intersect')],['Pathfinder: Exclude','',()=>bool('exclude')],['Pathfinder: Divide','',()=>bool('divide')])}
- else{it=[['Paste',mod+'V',paste,clip],['Select all',mod+'A',()=>{sel=[...art.children].filter(x=>!x.dataset.lock);sync()},art.children.length>0],'-',['Place image…','',()=>$('#bimg').click()],['Import .AI / PDF…','',()=>$('#bai').click()],'-',['Toggle Outline Mode',mod+'Y',()=>$('#bout').click()],['Toggle Smart Guides',mod+'U',()=>$('#sg').click()],['Toggle Rulers',mod+'R',()=>$('#rl').click()],['Fit artboard in window',mod+'0',fit],['Actual size (100%)',mod+'1',()=>$('#b1').click()]];
-  if(art.querySelector('[data-lock]'))it.push('-',['Unlock all','',()=>{art.querySelectorAll('[data-lock]').forEach(x=>delete x.dataset.lock);commit()}])}
- menu(it,e.clientX,e.clientY)});
-addEventListener('pointerdown',e=>{if(!e.target.closest||!e.target.closest('#cm'))closeCm()},true);
-addEventListener('keydown',e=>{if(e.key==='Escape')closeCm()},true);
-addEventListener('blur',closeCm);addEventListener('resize',closeCm);svg.addEventListener('wheel',closeCm,{passive:true});
-
-// ---- Import Adobe Illustrator (.ai, PDF-compatible & legacy EPS) and PDF
+// ... existing code ... -->
+// ---- Import Adobe Illustrator (.ai, .ait, PDF-compatible & native PostScript/EPS) and PDF
 async function loadPdfjs(){if(window.pdfjsLib)return;const B='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';await new Promise((r,j)=>{const x=document.createElement('script');x.src=B+'pdf.min.js';x.onload=r;x.onerror=j;document.head.appendChild(x)});pdfjsLib.GlobalWorkerOptions.workerSrc=B+'pdf.worker.min.js'}
+
+function findPdfOffset(buf){
+  // Fast byte-level scan for "%PDF-" across the entire .ai buffer (handles large embedded TIFF previews)
+  for(let i=0,lim=buf.length-5;i<=lim;i++){
+    if(buf[i]===0x25&&buf[i+1]===0x50&&buf[i+2]===0x44&&buf[i+3]===0x46&&buf[i+4]===0x2D)return i;
+  }
+  return -1;
+}
 
 function patColor(a){
   if(!a||!a.length)return null;
@@ -2442,74 +2261,61 @@ function patColor(a){
 }
 
 async function pickPdfPages(pdf){
-  return new Promise(async res=>{
-    const d=$('#dlgPages'),grid=$('#pageGrid');
-    grid.innerHTML='';
-    let chosen=1;
-    const cards=[];
-    for(let p=1;p<=pdf.numPages;p++){
-      const card=document.createElement('div');
-      card.className='pg-card'+(p===1?' on':'');
-      const cv=document.createElement('canvas');
-      const lbl=document.createElement('span');lbl.textContent=`Artboard ${p}`;
-      card.append(cv,lbl);
-      card.onclick=()=>{chosen=p;cards.forEach((c,idx)=>c.classList.toggle('on',idx+1===p))};
-      card.ondblclick=()=>done([p]);
-      grid.append(card);cards.push(card);
-      pdf.getPage(p).then(pg=>{
-        const vp=pg.getViewport({scale:1});
-        const sc=Math.min(120/vp.width,90/vp.height);
-        const tvp=pg.getViewport({scale:sc});
-        cv.width=Math.max(1,Math.round(tvp.width));cv.height=Math.max(1,Math.round(tvp.height));
-        pg.render({canvasContext:cv.getContext('2d'),viewport:tvp});
-      }).catch(()=>{});
-    }
-    const ok=$('#dlgPagesOk'),all=$('#dlgPagesAll'),cancel=$('#dlgPagesCancel');
-    const done=v=>{d.close();ok.onclick=null;all.onclick=null;cancel.onclick=null;res(v)};
-    ok.onclick=()=>done([chosen]);
-    all.onclick=()=>done(Array.from({length:pdf.numPages},(_,i)=>i+1));
-    cancel.onclick=()=>done(null);
-    d.oncancel=()=>done(null);
-    d.showModal();
-  });
-}
-
+// ... existing code ... -->
 function impEPS(text,fileName){
-  const bbM=text.match(/%%BoundingBox:\s*(-?\d+)\s+(-?\d+)\s+(-?\d+)\s+(-?\d+)/);
+  const bbM=text.match(/%%(?:HiRes)?BoundingBox:\s*([+-]?\d*\.?\d+)\s+([+-]?\d*\.?\d+)\s+([+-]?\d*\.?\d+)\s+([+-]?\d*\.?\d+)/);
   const bx=bbM?+bbM[1]:0,by=bbM?+bbM[2]:0,bw=bbM?Math.max(10,+bbM[3]-bx):800,bh=bbM?Math.max(10,+bbM[4]-by):600;
   if(!art.children.length){const ab=curAb();ab.w=Math.round(bw);ab.h=Math.round(bh)}
-  const grp=mk('g');grp.dataset.name=(fileName||'Illustrator EPS').replace(/\.[^.]+$/,'');
-  const toks=(text.replace(/%[^\r\n]*/g,' ').match(/\[|\]|[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?|[a-zA-Z_]+/g))||[];
+  const rootGrp=mk('g');rootGrp.dataset.name=(fileName||'Illustrator AI').replace(/\.[^.]+$/,'');
+  let curParent=rootGrp;
+  const grpStack=[];
+  // Tokenize numbers, PostScript strings (...), brackets, and Illustrator operators (*u, *U, xa, Xa, etc.)
+  const cleaned=text.replace(/%[^\r\n]*/g,' ');
+  const toks=cleaned.match(/\((?:\\.|[^\\)])*\)|\[|\]|[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?|\*?[a-zA-Z_]+/g)||[];
   const st=[],gStk=[];
-  let gs={ctm:[1,0,0,-1,-bx,by+bh],fill:'#000000',stroke:'#000000',lw:1},d='',cx_=0,cy_=0,count=0;
+  const CAP=['butt','round','square'],JN=['miter','round','bevel'];
+  let gs={ctm:[1,0,0,-1,-bx,by+bh],fill:'#000000',stroke:'#000000',lw:1,cap:'butt',join:'miter',dash:null,compound:false},d='',cx_=0,cy_=0,count=0;
   const f=v=>+v.toFixed(2),hex=a=>'#'+a.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('');
+  const cmykHex=(c,m,y,k)=>{const s=Math.max(c,m,y,k)>1?255:1;return hex([255*(1-c/s)*(1-k/s),255*(1-m/s)*(1-k/s),255*(1-y/s)*(1-k/s)])};
   const T=(x,y)=>{const m=gs.ctm;return[f(m[0]*x+m[2]*y+m[4]),f(m[1]*x+m[3]*y+m[5])]};
-  const popN=n=>{const r=[];while(n--&&st.length)r.unshift(parseFloat(st.pop())||0);return r};
+  const popN=n=>{const r=[];while(n--&&st.length){const v=st.pop();if(!v.startsWith('('))r.unshift(parseFloat(v)||0);else n++}return r};
   const flush=(doF,doS)=>{
     if(d&&(doF||doS)){
-      const el=mk('path',{d,fill:doF?gs.fill:'none',stroke:doS?gs.stroke:'none','stroke-width':f(gs.lw)});
-      grp.appendChild(el);count++;
+      const el=mk('path',{d,fill:doF?gs.fill:'none',stroke:doS?gs.stroke:'none','stroke-width':f(gs.lw),'stroke-linecap':gs.cap,'stroke-linejoin':gs.join});
+      if(gs.dash)el.setAttribute('stroke-dasharray',gs.dash);
+      if(gs.compound)el.setAttribute('fill-rule','evenodd');
+      curParent.appendChild(el);count++;
     }
     d='';
   };
-  for(const tk of toks){
-    if(!isNaN(parseFloat(tk))){st.push(tk);continue}
+  for(let idx=0;idx<toks.length;idx++){
+    const tk=toks[idx];
+    if(tk.startsWith('(')||tk==='['||tk===']'||!isNaN(parseFloat(tk))){st.push(tk);continue}
     switch(tk){
       case'q':gStk.push({...gs,ctm:gs.ctm.slice()});break;
       case'Q':if(gStk.length)gs=gStk.pop();break;
+      case'u':{const g=mk('g');curParent.appendChild(g);grpStack.push(curParent);curParent=g;break}
+      case'U':{if(grpStack.length)curParent=grpStack.pop();break}
+      case'*u':{gs.compound=true;break}
+      case'*U':{gs.compound=false;break}
       case'cm':{const m=popN(6);if(m.length===6)gs.ctm=mul(gs.ctm,m);break}
       case'w':{const[w]=popN(1);gs.lw=w||1;break}
+      case'J':{const[c]=popN(1);gs.cap=CAP[c]||'butt';break}
+      case'j':{const[j]=popN(1);gs.join=JN[j]||'miter';break}
+      case'd':{const nums=[];while(st.length){const v=st.pop();if(v==='[')break;if(v!==']'&&!isNaN(parseFloat(v)))nums.unshift(f(parseFloat(v)))}gs.dash=nums.length?nums.join(' '):null;break}
       case'g':{const[v]=popN(1);const c=v>1?v:v*255;gs.fill=hex([c,c,c]);break}
       case'G':{const[v]=popN(1);const c=v>1?v:v*255;gs.stroke=hex([c,c,c]);break}
-      case'rg':{const[r,g,b]=popN(3);const s=Math.max(r,g,b)<=1?255:1;gs.fill=hex([r*s,g*s,b*s]);break}
-      case'RG':{const[r,g,b]=popN(3);const s=Math.max(r,g,b)<=1?255:1;gs.stroke=hex([r*s,g*s,b*s]);break}
-      case'k':{const[c,m,y,k]=popN(4);const s=Math.max(c,m,y,k)>1?255:1;gs.fill=hex([255*(1-c/s)*(1-k/s),255*(1-m/s)*(1-k/s),255*(1-y/s)*(1-k/s)]);break}
-      case'K':{const[c,m,y,k]=popN(4);const s=Math.max(c,m,y,k)>1?255:1;gs.stroke=hex([255*(1-c/s)*(1-k/s),255*(1-m/s)*(1-k/s),255*(1-y/s)*(1-k/s)]);break}
+      case'rg':case'xa':{const[r,g,b]=popN(3);const s=Math.max(r,g,b)<=1?255:1;gs.fill=hex([r*s,g*s,b*s]);break}
+      case'RG':case'Xa':{const[r,g,b]=popN(3);const s=Math.max(r,g,b)<=1?255:1;gs.stroke=hex([r*s,g*s,b*s]);break}
+      case'k':{const[c,m,y,k]=popN(4);gs.fill=cmykHex(c,m,y,k);break}
+      case'K':{const[c,m,y,k]=popN(4);gs.stroke=cmykHex(c,m,y,k);break}
+      case'x':{const[c,m,y,k]=popN(5);gs.fill=cmykHex(c,m,y,k);break}
+      case'X':{const[c,m,y,k]=popN(5);gs.stroke=cmykHex(c,m,y,k);break}
       case'm':{const[x,y]=popN(2);const p=T(x,y);d+=`M${p[0]} ${p[1]}`;cx_=x;cy_=y;break}
-      case'l':{const[x,y]=popN(2);const p=T(x,y);d+=`L${p[0]} ${p[1]}`;cx_=x;cy_=y;break}
-      case'c':{const[x1,y1,x2,y2,x3,y3]=popN(6);const p1=T(x1,y1),p2=T(x2,y2),p3=T(x3,y3);d+=`C${p1[0]} ${p1[1]} ${p2[0]} ${p2[1]} ${p3[0]} ${p3[1]}`;cx_=x3;cy_=y3;break}
-      case'v':{const[x2,y2,x3,y3]=popN(4);const p1=T(cx_,cy_),p2=T(x2,y2),p3=T(x3,y3);d+=`C${p1[0]} ${p1[1]} ${p2[0]} ${p2[1]} ${p3[0]} ${p3[1]}`;cx_=x3;cy_=y3;break}
-      case'y':{const[x1,y1,x3,y3]=popN(4);const p1=T(x1,y1),p2=T(x3,y3);d+=`C${p1[0]} ${p1[1]} ${p2[0]} ${p2[1]} ${p2[0]} ${p2[1]}`;cx_=x3;cy_=y3;break}
+      case'l':case'L':{const[x,y]=popN(2);const p=T(x,y);d+=`L${p[0]} ${p[1]}`;cx_=x;cy_=y;break}
+      case'c':case'C':{const[x1,y1,x2,y2,x3,y3]=popN(6);const p1=T(x1,y1),p2=T(x2,y2),p3=T(x3,y3);d+=`C${p1[0]} ${p1[1]} ${p2[0]} ${p2[1]} ${p3[0]} ${p3[1]}`;cx_=x3;cy_=y3;break}
+      case'v':case'V':{const[x2,y2,x3,y3]=popN(4);const p1=T(cx_,cy_),p2=T(x2,y2),p3=T(x3,y3);d+=`C${p1[0]} ${p1[1]} ${p2[0]} ${p2[1]} ${p3[0]} ${p3[1]}`;cx_=x3;cy_=y3;break}
+      case'y':case'Y':{const[x1,y1,x3,y3]=popN(4);const p1=T(x1,y1),p2=T(x3,y3);d+=`C${p1[0]} ${p1[1]} ${p2[0]} ${p2[1]} ${p2[0]} ${p2[1]}`;cx_=x3;cy_=y3;break}
       case'h':case'H':d+='Z';break;
       case'f':case'F':flush(1,0);break;
       case's':case'S':flush(0,1);break;
@@ -2518,239 +2324,21 @@ function impEPS(text,fileName){
     }
   }
   if(!count)return false;
-  art.appendChild(grp);sel=[grp];commit();fit();
-  toast(`Imported ${count} vector paths from Illustrator EPS/AI.`,4000);
+  art.appendChild(rootGrp);sel=[rootGrp];commit();fit();
+  toast(`Imported ${count} vector paths from Adobe Illustrator (.ai / EPS).`,4000);
   return true;
 }
 
 async function impAI(file){
  let buf=new Uint8Array(await file.arrayBuffer());
- const scanLen=Math.min(buf.length,1048576);
- const headStr=new TextDecoder('latin1').decode(buf.subarray(0,scanLen));
- const off=headStr.indexOf('%PDF-');
+ const off=findPdfOffset(buf);
  if(off<0){
-   if(headStr.includes('%!PS-Adobe')&&impEPS(new TextDecoder('latin1').decode(buf),file.name))return;
-   return uiAlert('This .ai file does not contain PDF-compatible data.\n\nIn Adobe Illustrator, choose File → Save As and check "Create PDF Compatible File", or export it as SVG.','Cannot Import .AI File');
+   const rawText=new TextDecoder('latin1').decode(buf);
+   if((rawText.includes('%!PS-Adobe')||rawText.includes('%%Creator: Adobe Illustrator'))&&impEPS(rawText,file.name))return;
+   return uiAlert('This .ai file does not contain PDF-compatible or uncompressed PostScript vector data.\n\nIn Adobe Illustrator, choose File → Save As and check "Create PDF Compatible File", or export as SVG.','Cannot Import .AI File');
  }
  if(off>0)buf=buf.slice(off);
  toast('Loading Adobe Illustrator / PDF engine…',0);
  try{await loadPdfjs()}catch{toast('');return uiAlert('The importer library could not be loaded. Internet access is needed the first time to cache it offline.','Importer Error')}
  try{
-  const task=pdfjsLib.getDocument({data:buf});
-  task.onPassword=async(cb,why)=>{
-    toast('');
-    const pw=await uiPrompt(why===2?'Incorrect password. Please try again:':'This file is password protected. Enter the password:','','Password Required',true);
-    if(pw===null)task.destroy();else{toast('Decrypting…',0);cb(pw)}
-  };
-  const pdf=await task.promise;
-  let pages=[1];
-  if(pdf.numPages>1){
-    toast('');
-    pages=await pickPdfPages(pdf);
-    if(!pages||!pages.length)return;
-  }
-  toast('Importing vectors, colors & images…',0);
-  const f=v=>+v.toFixed(2);
-  const rgb=a=>'#'+[0,1,2].map(i=>Math.max(0,Math.min(255,Math.round(a[i]))).toString(16).padStart(2,'0')).join('');
-  const cmyk=a=>{const s=Math.max(...a)>1?255:1;const[c,m,y,k]=a.map(v=>Math.max(0,Math.min(1,v/s)));return rgb([255*(1-c)*(1-k),255*(1-m)*(1-k),255*(1-y)*(1-k)])};
-  const gray=a=>{const v=a[0]>1?a[0]:a[0]*255;return rgb([v,v,v])};
-  const CAP=['butt','round','square'],JN=['miter','round','bevel'];
-  const names={},hid={};
-  try{const oc=await pdf.getOptionalContentConfig();for(const[id,g]of oc){names[id]=g.name;if(g.visible===false)hid[id]=1}}catch{}
-
-  let totalCount=0,xOffset=0;
-  const emptyStart=!art.children.length;
-  const importedRoots=[],newAbs=[];
-
-  for(const pn of pages){
-    const page=await pdf.getPage(pn),vp0=page.getViewport({scale:1}),ops=await page.getOperatorList(),O=pdfjsLib.OPS,VT=vp0.transform,W0=vp0.width,H0=vp0.height;
-    newAbs.push({name:`Artboard ${pn}`,x:xOffset,y:0,w:Math.max(10,Math.round(W0)),h:Math.max(10,Math.round(H0))});
-    const pageRoot=pages.length>1?mk('g',{transform:`matrix(1 0 0 1 ${f(xOffset)} 0)`}):art;
-    if(pages.length>1){pageRoot.dataset.name=`Artboard ${pn}`;art.appendChild(pageRoot);importedRoots.push(pageRoot)}
-
-    let gs={ctm:VT.slice(),fill:'#000000',stroke:'#000000',lw:1,cap:'butt',join:'miter',dash:null,fa:1,sa:1,bm:'',clips:[]},stk=[],d='',cp=[0,0],sp0=[0,0],bb0=null,pend=null,count=0,curKey='',curInner=null;
-    const mcs=[],LG=new Map();
-    const T=(x,y)=>{const m=gs.ctm,X=m[0]*x+m[2]*y+m[4],Y=m[1]*x+m[3]*y+m[5];bb0=bb0?[Math.min(bb0[0],X),Math.min(bb0[1],Y),Math.max(bb0[2],X),Math.max(bb0[3],Y)]:[X,Y,X,Y];return[f(X),f(Y)]};
-    const oc=()=>{for(let k=mcs.length-1;k>=0;k--)if(mcs[k])return mcs[k];return null};
-    const base=()=>{const id=oc();if(!id)return pageRoot;let g=LG.get(id);if(!g){g=mk('g');if(names[id])g.dataset.name=names[id];if(hid[id])g.setAttribute('visibility','hidden');pageRoot.appendChild(g);LG.set(id,g)}return g};
-    function place(el){
-      const par=base(),cl=gs.clips,key=(oc()||'')+'#'+cl.map(c=>c.id).join(',');
-      if(!cl.length){par.appendChild(el);curKey='';return}
-      if(key!==curKey){let q=par;for(const c of cl){const g=mk('g',{'clip-path':`url(#${c.id})`});g.dataset.clip=c.sp;q.appendChild(g);q=g}curInner=q;curKey=key}
-      curInner.appendChild(el);
-    }
-    function flushClip(){
-      if(pend){
-        const c=pend;pend=null;
-        if(!(c.b[0]<=1&&c.b[1]<=1&&c.b[2]>=W0-1&&c.b[3]>=H0-1)){
-          const q=(c.eo?'E':'N')+'|'+c.d;
-          gs.clips=[...gs.clips,{sp:q,id:ensureC(q)}];
-        }
-      }
-    }
-    function paint(fill,stroke,eo){
-      if(d&&(fill||stroke)){
-        const el=mk('path',{d,fill:fill?gs.fill:'none',stroke:stroke?gs.stroke:'none'});
-        if(fill&&eo)el.setAttribute('fill-rule','evenodd');
-        if(stroke){const m=gs.ctm,k=Math.sqrt(Math.abs(m[0]*m[3]-m[1]*m[2]))||1;A_(el,{'stroke-width':f(gs.lw*k),'stroke-linecap':gs.cap,'stroke-linejoin':gs.join});if(gs.dash)el.setAttribute('stroke-dasharray',gs.dash.map(v=>f(v*k)).join(' '))}
-        const o=fill&&stroke?Math.min(gs.fa,gs.sa):fill?gs.fa:gs.sa;if(o<1)el.setAttribute('opacity',f(o));if(gs.bm)el.style.mixBlendMode=gs.bm;
-        place(el);count++;
-      }
-      flushClip();
-      d='';bb0=null;
-    }
-    function build(po,pa){
-      let k=0;const n=()=>pa[k++];
-      for(const op of po){
-        if(op===O.moveTo){const[x,y]=T(n(),n());d+=`M${x} ${y}`;cp=[x,y];sp0=[x,y]}
-        else if(op===O.lineTo){const[x,y]=T(n(),n());d+=`L${x} ${y}`;cp=[x,y]}
-        else if(op===O.curveTo){const[a,b]=T(n(),n()),[c,e]=T(n(),n()),[x,y]=T(n(),n());d+=`C${a} ${b} ${c} ${e} ${x} ${y}`;cp=[x,y]}
-        else if(op===O.curveTo2){const[c,e]=T(n(),n()),[x,y]=T(n(),n());d+=`C${cp[0]} ${cp[1]} ${c} ${e} ${x} ${y}`;cp=[x,y]}
-        else if(op===O.curveTo3){const[a,b]=T(n(),n()),[x,y]=T(n(),n());d+=`C${a} ${b} ${x} ${y} ${x} ${y}`;cp=[x,y]}
-        else if(op===O.closePath){d+='Z';cp=sp0}
-        else if(op===O.rectangle){const x=n(),y=n(),w=n(),h=n(),a=T(x,y),b=T(x+w,y),c=T(x+w,y+h),e=T(x,y+h);d+=`M${a[0]} ${a[1]}L${b[0]} ${b[1]}L${c[0]} ${c[1]}L${e[0]} ${e[1]}Z`;cp=sp0=a}
-      }
-    }
-    async function img(a,inlineObj=null){
-      flushClip();
-      try{
-        let o=inlineObj,w=inlineObj?.width,h=inlineObj?.height;
-        if(!o){
-          const[id,iw,ih]=a;w=iw;h=ih;
-          const src=id.startsWith('g_')?page.commonObjs:page.objs;
-          o=await new Promise((res,rej)=>{const t=setTimeout(rej,3500);src.get(id,v=>{clearTimeout(t);res(v)})});
-        }
-        const cw=o.bitmap?o.bitmap.width:(o.width||w),ch=o.bitmap?o.bitmap.height:(o.height||h);
-        if(!cw||!ch)return;
-        const c=document.createElement('canvas');c.width=cw;c.height=ch;const x=c.getContext('2d');
-        if(o.bitmap)x.drawImage(o.bitmap,0,0);
-        else if(o.data){
-          const im=x.createImageData(cw,ch),q=o.data,n=cw*ch;
-          if(o.kind===3)im.data.set(q.subarray(0,n*4));
-          else if(o.kind===2)for(let i=0,j=0;i<n;i++){im.data[j++]=q[i*3];im.data[j++]=q[i*3+1];im.data[j++]=q[i*3+2];im.data[j++]=255}
-          else if(o.kind===1){
-            const fc=rgb([0,0,0]);
-            for(let i=0;i<n;i++){const byte=q[i>>3],bit=(byte>>(7-(i&7)))&1;im.data[i*4]=fc[0];im.data[i*4+1]=fc[1];im.data[i*4+2]=fc[2];im.data[i*4+3]=bit?0:255}
-          }else return;
-          x.putImageData(im,0,0);
-        }else return;
-        const uri=c.toDataURL('image/png');
-        const el=mk('image',{x:0,y:0,width:cw,height:ch,preserveAspectRatio:'none'});
-        el.setAttribute('href',uri);el.setAttributeNS(XL,'xlink:href',uri);
-        el.dataset.nw=cw;el.dataset.nh=ch;
-        setM(el,mul(gs.ctm,[1/cw,0,0,-1/ch,0,1]));
-        if(gs.fa<1)el.setAttribute('opacity',f(gs.fa));
-        place(el);count++;
-      }catch{}
-    }
-    for(let i=0;i<ops.fnArray.length;i++){
-      const fn=ops.fnArray[i],a=ops.argsArray[i];
-      switch(fn){
-        case O.save:stk.push({...gs,ctm:gs.ctm.slice(),clips:gs.clips.slice()});break;
-        case O.restore:if(stk.length)gs=stk.pop();break;
-        case O.transform:gs.ctm=mul(gs.ctm,a);break;
-        case O.setLineWidth:gs.lw=a[0];break;
-        case O.setLineCap:gs.cap=CAP[a[0]]||'butt';break;
-        case O.setLineJoin:gs.join=JN[a[0]]||'miter';break;
-        case O.setDash:gs.dash=a[0]&&a[0].length?a[0]:null;break;
-        case O.setFillRGBColor:gs.fill=rgb(a);break;
-        case O.setStrokeRGBColor:gs.stroke=rgb(a);break;
-        case O.setFillCMYKColor:gs.fill=cmyk(a);break;
-        case O.setStrokeCMYKColor:gs.stroke=cmyk(a);break;
-        case O.setFillGray:gs.fill=gray(a);break;
-        case O.setStrokeGray:gs.stroke=gray(a);break;
-        case O.setFillColor:gs.fill=a.length===4?cmyk(a):a.length===3?rgb(a):gray(a);break;
-        case O.setStrokeColor:gs.stroke=a.length===4?cmyk(a):a.length===3?rgb(a):gray(a);break;
-        case O.setFillColorN:{const c=patColor(a);if(c)gs.fill=c;break}
-        case O.setStrokeColorN:{const c=patColor(a);if(c)gs.stroke=c;break}
-        case O.setGState:for(const[k,v]of a[0]){if(k==='LW')gs.lw=v;else if(k==='LC')gs.cap=CAP[v]||'butt';else if(k==='LJ')gs.join=JN[v]||'miter';else if(k==='D'&&v[0]&&v[0].length)gs.dash=v[0];else if(k==='ca')gs.fa=v;else if(k==='CA')gs.sa=v;else if(k==='BM'){const b=String(Array.isArray(v)?v[0]:v).toLowerCase();gs.bm=['multiply','screen','overlay','darken','lighten'].includes(b)?b:''}}break;
-        case O.constructPath:build(a[0],a[1]);break;
-        case O.fill:paint(1,0);break;case O.eoFill:paint(1,0,1);break;case O.stroke:paint(0,1);break;
-        case O.closeStroke:if(d)d+='Z';paint(0,1);break;
-        case O.fillStroke:paint(1,1);break;case O.eoFillStroke:paint(1,1,1);break;
-        case O.closeFillStroke:if(d)d+='Z';paint(1,1);break;case O.closeEOFillStroke:if(d)d+='Z';paint(1,1,1);break;
-        case O.endPath:paint(0,0);break;
-        case O.clip:case O.eoClip:pend={eo:fn===O.eoClip,d,b:bb0?bb0.slice():[0,0,0,0]};break;
-        case O.shadingFill:{flushClip();const c=patColor(a);if(c){const el=mk('path',{d:`M0 0H${f(W0)}V${f(H0)}H0Z`,fill:c});if(gs.fa<1)el.setAttribute('opacity',f(gs.fa));place(el);count++}break}
-        case O.paintImageXObject:case O.paintJpegXObject:case O.paintImageMaskXObject:await img(a);break;
-        case O.paintInlineImageXObject:await img(null,a[0]);break;
-        case O.beginMarkedContent:mcs.push(null);break;
-        case O.beginMarkedContentProps:mcs.push(a[0]==='OC'?(typeof a[1]==='string'?a[1]:a[1]&&a[1].id)||null:null);break;
-        case O.endMarkedContent:mcs.pop();break;
-      }
-    }
-    try{
-      const tc=await page.getTextContent();
-      for(const it of tc.items){
-        if(!it.str||!it.str.trim())continue;
-        const t=it.transform,fs=Math.hypot(t[2],t[3]),ang=Math.atan2(t[1],t[0]),X=VT[0]*t[4]+VT[2]*t[5]+VT[4],Y=VT[1]*t[4]+VT[3]*t[5]+VT[5];
-        const sty=tc.styles&&tc.styles[it.fontName];
-        const famGuess=sty?.fontFamily==='serif'?'Merriweather':sty?.fontFamily==='monospace'?'JetBrains Mono':'Inter';
-        const isBold=/bold|black|heavy/i.test(it.fontName||'');
-        const isItal=/italic|oblique/i.test(it.fontName||'');
-        const el=mk('text',{x:0,y:0,'font-size':f(fs),'font-family':stack(famGuess),'font-weight':isBold?700:400,'font-style':isItal?'italic':'normal',fill:'#14161a'});
-        const c=Math.cos(-ang),sn_=Math.sin(-ang);
-        el.textContent=it.str;setM(el,[c,sn_,-sn_,c,X,Y]);
-        pageRoot.appendChild(el);loadFont(famGuess);count++;
-      }
-    }catch{}
-    totalCount+=count;
-    xOffset+=W0+32;
-  }
-  if(emptyStart&&newAbs.length){
-    artboards=newAbs;activeAb=0;
-    W=artboards[0].w;H=artboards[0].h;
-    docTitle=file.name.replace(/\.[^.]+$/,'');
-  }
-  await pdf.destroy();
-  if(!totalCount){toast('');return uiAlert('No importable vector paths, text, or images were found in this file.','Import Result')}
-  sel=importedRoots.length?importedRoots:[];
-  commit();fit();
-  toast(`Imported ${totalCount} objects from ${pages.length} artboard(s).`,4000);
- }catch(err){toast('');uiAlert('Import failed: '+(err&&err.message||err),'Import Error')}
-}
-
-$('#bai').onclick=()=>$('#fai').click();
-$('#fai').onchange=async e=>{const files=[...e.target.files];e.target.value='';for(const f of files)await impAI(f)};
-
-// ---- Drag & Drop Anywhere
-let dragDepth=0;
-const dropOv=$('#dropOverlay');
-addEventListener('dragenter',e=>{e.preventDefault();dragDepth++;dropOv.style.display='flex'});
-addEventListener('dragover',e=>e.preventDefault());
-addEventListener('dragleave',e=>{dragDepth=Math.max(0,dragDepth-1);if(!dragDepth)dropOv.style.display='none'});
-addEventListener('drop',async e=>{
-  e.preventDefault();dragDepth=0;dropOv.style.display='none';
-  const files=[...(e.dataTransfer?.files||[])];if(!files.length)return;
-  for(let i=0;i<files.length;i++){
-    const f=files[i],n=f.name.toLowerCase();
-    if(/\.(ai|pdf|eps)$/.test(n))await impAI(f);
-    else if(n.endsWith('.svg'))await impSvg(f);
-    else if(/\.(illucai|illucraft|json)$/.test(n))try{load(await f.text());toast('Project loaded.')}catch{uiAlert('Invalid project file.','Open Project')}
-    else if(f.type.startsWith('image/')||/\.(png|jpe?g|webp|gif|bmp|avif)$/.test(n))await placeImageFile(f,i);
-    else uiAlert(`Unsupported file format: "${f.name}"`,'Unsupported File');
-  }
-});
-
-// ---- Initialize Workspace
-setTool('v');
-try{
-  const s=localStorage.getItem('illucai')||localStorage.getItem('illucraft');
-  const initData=s?JSON.parse(s):{title:'Untitled-1',w:800,h:600,unit:'px',colorMode:'RGB',art:''};
-  createTab({
-    title:initData.title||'Untitled-1',
-    w:initData.w||800,
-    h:initData.h||600,
-    artboards:initData.artboards||null,
-    activeAb:initData.activeAb||0,
-    guides:initData.guides||[],
-    bleed:initData.bleed||0,
-    ppi:initData.ppi||300,
-    unit:initData.unit||'px',
-    colorMode:initData.colorMode||'RGB',
-    artHtml:initData.art||''
-  },true);
-}catch{
-  createTab({title:'Untitled-1',w:800,h:600,unit:'px',colorMode:'RGB',artHtml:''},true);
-}
-</script></body></html>
+// ... existing code ... -->
