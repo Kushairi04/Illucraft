@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="ms"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Illucraft – Editor Vektor</title>
+<meta name="theme-color" content="#12151c">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png">
+<style>
+:root{--bg:#0d0f14;--p:#171a22;--l:#262b37;--t:#e9ebf2;--m:#8a92a6;--a:#7c5cff}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--t);font:13px/1.4 system-ui,"Segoe UI",sans-serif;display:flex;flex-direction:column;overflow:hidden;user-select:none;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{display:flex;gap:6px;align-items:center;padding:6px 10px;background:var(--p);border-bottom:1px solid var(--l);flex-wrap:wrap}
+header b{font:700 16px Georgia,serif;letter-spacing:.2px;margin-right:6px}
+button,select,input{font:inherit;color:var(--t);background:var(--l);border:1px solid #343b4a;border-radius:6px;padding:5px 9px}
+button{cursor:pointer}button:hover{background:#343b4a}button.on{background:var(--a);border-color:var(--a)}
+input[type=color]{padding:0;width:34px;height:26px}input[type=number]{width:62px}
+main{flex:1;display:flex;min-height:0}
+#tools{width:48px;background:var(--p);border-right:1px solid var(--l);display:flex;flex-direction:column;gap:4px;padding:6px;overflow:auto}
+#tools button{padding:7px 0;font-size:16px}
+#stage{flex:1;min-width:0;background:#0a0b0f}
+#svg{width:100%;height:100%;display:block;touch-action:none}
+aside{width:210px;background:var(--p);border-left:1px solid var(--l);overflow:auto;padding:8px 10px}
+aside h4{margin:12px 0 6px;font-size:12px;color:var(--m);font-weight:600}
+.r{display:flex;justify-content:space-between;align-items:center;margin:5px 0}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.ly{display:flex;gap:6px;padding:4px 6px;border-radius:5px;cursor:pointer;white-space:nowrap;overflow:hidden}
+.ly.on{background:#33298a}.eye{width:14px;color:var(--m)}
+small{color:var(--m);display:block;margin-top:12px}
+@media(max-width:760px){aside{width:156px}}
+</style></head><body>
+<header>
+<b>Illucraft</b>
+<button id=bn>Baru</button><button id=bo>Buka</button><button id=bs>Simpan</button><button id=bi>Import SVG</button>
+<select id=exp><option value="">Eksport…</option><option value=svg>SVG</option><option value=png1>PNG 1x</option><option value=png2>PNG 2x</option><option value=png4>PNG 4x</option><option value=pdf>PDF</option><option value=ai>AI (PDF-serasi)</option></select>
+<button id=bu title="Undur (Ctrl+Z)">↶</button><button id=br title="Ulang (Ctrl+Y)">↷</button>
+<span>Artboard</span><input id=aw type=number min=10><span>×</span><input id=ah type=number min=10>
+<button id=bf>Muat</button><button id=b1>100%</button><button id=inst hidden>Pasang app</button>
+<input type=file id=fo hidden accept=".illucraft,.json"><input type=file id=fi hidden accept=".svg,image/svg+xml">
+</header>
+<main>
+<div id=tools>
+<button data-t=v title="Pilih (V)">➤</button><button data-t=r title="Segi empat (R)">▭</button><button data-t=e title="Elips (E)">◯</button><button data-t=l title="Garis (L)">╱</button><button data-t=p title="Pen / Bezier (P)">✒</button><button data-t=t title="Teks (T)">T</button><button data-t=h title="Tangan (H atau Space)">✋</button>
+</div>
+<div id=stage><svg id=svg xmlns="http://www.w3.org/2000/svg"><defs><filter id=sh x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx=0 dy=3 stdDeviation=8 flood-opacity=".55"/></filter></defs>
+<g id=vp><rect id=board fill="#fff" filter="url(#sh)"/><g id=art></g><g id=ui></g><g id=tmp pointer-events="none"></g></g></svg></div>
+<aside>
+<h4>Rupa</h4>
+<div class=r>Isi<span><input type=color id=fill value="#7c5cff"> <input type=checkbox id=fnone title="Tiada isi"></span></div>
+<div class=r>Garisan<span><input type=color id=stroke value="#14161a"> <input type=checkbox id=snone title="Tiada garisan"></span></div>
+<div class=r>Lebar garisan<input type=number id=sw value=2 min=0 step=.5></div>
+<div class=r>Kelegapan<input type=range id=op min=0 max=1 step=.05 value=1 style="width:90px"></div>
+<div class=r>Saiz teks<input type=number id=fs value=32 min=4></div>
+<h4>Susunan</h4>
+<div class=g><button data-a=front>Depan</button><button data-a=back>Belakang</button><button data-a=up>Naik ↑</button><button data-a=down>Turun ↓</button><button data-a=grp>Kumpul</button><button data-a=ung>Nyahkumpul</button><button data-a=dup>Pendua</button><button data-a=del>Padam</button></div>
+<h4>Eksport</h4>
+<div class=r>PNG latar putih<input type=checkbox id=pbg checked></div>
+<h4>Lapisan</h4><div id=layers></div>
+<small>V R E L P T H · Ctrl+Z/Y · Ctrl+D pendua · Ctrl+G kumpul · Enter tamat laluan pen · seret pada pen untuk lengkung · dwiklik teks untuk edit</small>
+</aside>
+</main>
+<script>
+const NS='http://www.w3.org/2000/svg',$=s=>document.querySelector(s),svg=$('#svg'),vp=$('#vp'),art=$('#art'),ui=$('#ui'),tmp=$('#tmp'),board=$('#board');
+let W=800,H=600,Z=1,PX=0,PY=0,tool='v',sel=[],hist=[],hi=-1,drag=null,pen=null,space=false,nt;
+const mk=(t,a={})=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
+const A_=(e,a)=>{for(const k in a)e.setAttribute(k,a[k])};
+const getM=e=>{const t=e.getAttribute('transform'),m=t&&t.match(/matrix\(([^)]+)\)/);return m?m[1].trim().split(/[\s,]+/).map(Number):[1,0,0,1,0,0]};
+const setM=(e,m)=>e.setAttribute('transform',`matrix(${m.map(v=>+v.toFixed(4)).join(' ')})`);
+const mul=(A,B)=>[A[0]*B[0]+A[2]*B[1],A[1]*B[0]+A[3]*B[1],A[0]*B[2]+A[2]*B[3],A[1]*B[2]+A[3]*B[3],A[0]*B[4]+A[2]*B[5]+A[4],A[1]*B[4]+A[3]*B[5]+A[5]];
+const pt=e=>{const r=svg.getBoundingClientRect();return{x:(e.clientX-r.left-PX)/Z,y:(e.clientY-r.top-PY)/Z}};
+function view(){vp.setAttribute('transform',`translate(${PX} ${PY}) scale(${Z})`);A_(board,{width:W,height:H});drawUI()}
+function fit(){const r=svg.getBoundingClientRect();Z=Math.max(.05,Math.min((r.width-60)/W,(r.height-60)/H));PX=(r.width-W*Z)/2;PY=(r.height-H*Z)/2;view()}
+function bb(e){const b=e.getBBox(),m=getM(e),xs=[],ys=[];for(const[x,y]of[[b.x,b.y],[b.x+b.width,b.y],[b.x,b.y+b.height],[b.x+b.width,b.y+b.height]]){xs.push(m[0]*x+m[2]*y+m[4]);ys.push(m[1]*x+m[3]*y+m[5])}return{x:Math.min(...xs),y:Math.min(...ys),X:Math.max(...xs),Y:Math.max(...ys)}}
+function sbb(){let r=null;for(const e of sel){const b=bb(e);r=r?{x:Math.min(r.x,b.x),y:Math.min(r.y,b.y),X:Math.max(r.X,b.X),Y:Math.max(r.Y,b.Y)}:b}return r}
+function drawUI(){ui.innerHTML='';if(!sel.length)return;const b=sbb(),s=1/Z,mx=(b.x+b.X)/2,my=(b.y+b.Y)/2;
+ui.appendChild(mk('rect',{x:b.x,y:b.y,width:b.X-b.x,height:b.Y-b.y,fill:'none',stroke:'#7c5cff','stroke-width':s,'stroke-dasharray':4*s,'pointer-events':'none'}));
+for(const[n,x,y]of[['nw',b.x,b.y],['n',mx,b.y],['ne',b.X,b.y],['e',b.X,my],['se',b.X,b.Y],['s',mx,b.Y],['sw',b.x,b.Y],['w',b.x,my]])ui.appendChild(mk('rect',{x:x-4*s,y:y-4*s,width:8*s,height:8*s,fill:'#fff',stroke:'#7c5cff','stroke-width':s,'data-h':n,style:'cursor:'+n+'-resize'}))}
+const st=()=>({fill:$('#fnone').checked?'none':$('#fill').value,stroke:$('#snone').checked?'none':$('#stroke').value,'stroke-width':$('#sw').value,opacity:$('#op').value});
+function hit(t){let n=t;while(n&&n!==svg&&n.parentNode!==art)n=n.parentNode;return n&&n.parentNode===art&&n.getAttribute('visibility')!=='hidden'?n:null}
+function add(el){art.appendChild(el);sel=[el];commit()}
+// ---- sejarah & simpan
+function commit(){hist=hist.slice(0,hi+1);hist.push(art.innerHTML);if(hist.length>100)hist.shift();hi=hist.length-1;save();sync()}
+function restore(i){hi=i;art.innerHTML=hist[i];sel=[];save();sync()}
+const undo=()=>hi>0&&restore(hi-1),redo=()=>hi<hist.length-1&&restore(hi+1);
+const doc=()=>JSON.stringify({v:1,w:W,h:H,art:art.innerHTML});
+function save(){try{localStorage.setItem('illucraft',doc())}catch{}}
+function load(s){const d=JSON.parse(s);W=d.w;H=d.h;art.innerHTML=d.art;$('#aw').value=W;$('#ah').value=H;sel=[];hist=[art.innerHTML];hi=0;fit();sync()}
+function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)}
+// ---- alat
+function setTool(k){if(pen)penEnd();tool=k;document.querySelectorAll('#tools button').forEach(b=>b.classList.toggle('on',b.dataset.t===k));svg.style.cursor=k==='v'?'default':k==='h'?'grab':'crosshair'}
+document.querySelectorAll('#tools button').forEach(b=>b.onclick=()=>setTool(b.dataset.t));
+svg.addEventListener('pointerdown',e=>{
+ if(e.button===1||tool==='h'||space){drag={k:'pan',sx:e.clientX,sy:e.clientY,px:PX,py:PY};svg.setPointerCapture(e.pointerId);return}
+ if(e.button!==0)return;const p=pt(e);svg.setPointerCapture(e.pointerId);
+ if(tool==='v'){const h=e.target.dataset&&e.target.dataset.h;
+  if(h){drag={k:'rs',h,b:sbb(),ms:sel.map(getM)};return}
+  const el=hit(e.target);
+  if(el){if(e.shiftKey)sel=sel.includes(el)?sel.filter(x=>x!==el):[...sel,el];else if(!sel.includes(el))sel=[el];drag={k:'mv',p,ms:sel.map(getM),moved:false}}
+  else{if(!e.shiftKey)sel=[];drag={k:'mq',p,c:null}}
+  sync();return}
+ if(tool==='t'){const s=prompt('Teks:');if(s){const q=st(),t=mk('text',{x:p.x,y:p.y,'font-size':$('#fs').value,'font-family':'Helvetica, Arial, sans-serif',fill:q.fill==='none'?'#14161a':q.fill,opacity:q.opacity});t.textContent=s;add(t)}return}
+ if(tool==='p'){penDown(p);return}
+ drag={k:'dr',p,el:null}});
+svg.addEventListener('pointermove',e=>{const p=pt(e);
+ if(!drag){if(tool==='p'&&pen)penDraw(p);return}
+ const d=drag;
+ if(d.k==='pan'){PX=d.px+e.clientX-d.sx;PY=d.py+e.clientY-d.sy;view()}
+ else if(d.k==='mv'){const dx=p.x-d.p.x,dy=p.y-d.p.y;if(!d.moved&&Math.hypot(dx,dy)*Z<3)return;d.moved=true;sel.forEach((el,i)=>{const m=d.ms[i].slice();m[4]+=dx;m[5]+=dy;setM(el,m)});drawUI()}
+ else if(d.k==='rs'){const{b,h}=d;let sx=1,sy=1,ax=(b.x+b.X)/2,ay=(b.y+b.Y)/2;
+  if(h.includes('e')){ax=b.x;sx=(p.x-ax)/(b.X-b.x||1)}else if(h.includes('w')){ax=b.X;sx=(ax-p.x)/(b.X-b.x||1)}
+  if(h.includes('s')){ay=b.y;sy=(p.y-ay)/(b.Y-b.y||1)}else if(h.includes('n')){ay=b.Y;sy=(ay-p.y)/(b.Y-b.y||1)}
+  if(e.shiftKey&&h.length===2){const u=Math.max(Math.abs(sx),Math.abs(sy));sx=Math.sign(sx||1)*u;sy=Math.sign(sy||1)*u}
+  sel.forEach((el,i)=>setM(el,mul([sx,0,0,sy,ax*(1-sx),ay*(1-sy)],d.ms[i])));drawUI()}
+ else if(d.k==='mq'){d.c=p;const s=1/Z;tmp.innerHTML='';tmp.appendChild(mk('rect',{x:Math.min(d.p.x,p.x),y:Math.min(d.p.y,p.y),width:Math.abs(p.x-d.p.x),height:Math.abs(p.y-d.p.y),fill:'rgba(124,92,255,.15)',stroke:'#7c5cff','stroke-width':s}))}
+ else if(d.k==='pn'){const a=d.a;a.o={x:p.x,y:p.y};a.i={x:2*a.x-p.x,y:2*a.y-p.y};penDraw()}
+ else if(d.k==='dr'){const a=d.p;let x=Math.min(a.x,p.x),y=Math.min(a.y,p.y),w=Math.abs(p.x-a.x),h=Math.abs(p.y-a.y);
+  if(e.shiftKey&&tool!=='l'){w=h=Math.max(w,h);x=p.x<a.x?a.x-w:a.x;y=p.y<a.y?a.y-h:a.y}
+  if(!d.el){if(w+h<2)return;const q=st();if(tool==='l'){q.fill='none';if(q.stroke==='none')q.stroke='#14161a'}d.el=mk(tool==='r'?'rect':tool==='e'?'ellipse':'line',q);art.appendChild(d.el)}
+  if(tool==='r')A_(d.el,{x,y,width:w,height:h});else if(tool==='e')A_(d.el,{cx:x+w/2,cy:y+h/2,rx:w/2,ry:h/2});else A_(d.el,{x1:a.x,y1:a.y,x2:p.x,y2:p.y})}});
+svg.addEventListener('pointerup',()=>{const d=drag;drag=null;if(!d)return;
+ if(d.k==='mv'&&d.moved||d.k==='rs')commit();
+ else if(d.k==='dr'&&d.el){sel=[d.el];commit()}
+ else if(d.k==='mq'){tmp.innerHTML='';if(d.c){const x=Math.min(d.p.x,d.c.x),y=Math.min(d.p.y,d.c.y),X=Math.max(d.p.x,d.c.x),Y=Math.max(d.p.y,d.c.y);sel=[...art.children].filter(el=>{const b=bb(el);return b.X>=x&&b.x<=X&&b.Y>=y&&b.y<=Y&&el.getAttribute('visibility')!=='hidden'})}sync()}
+ else if(d.k==='pn')penDraw()});
+svg.addEventListener('dblclick',e=>{if(pen){pen.pts.pop();penEnd();return}const el=hit(e.target);if(tool==='v'&&el&&el.tagName==='text'){const s=prompt('Edit teks:',el.textContent);if(s!==null){el.textContent=s;commit()}}});
+svg.addEventListener('wheel',e=>{e.preventDefault();const r=svg.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,nz=Math.min(64,Math.max(.05,Z*Math.exp(-e.deltaY*(e.ctrlKey?.01:.0015))));PX=mx-(mx-PX)*nz/Z;PY=my-(my-PY)*nz/Z;Z=nz;view()},{passive:false});
+// ---- pen
+const penD=(P,close)=>{let d='';P.pts.forEach((a,i)=>{if(!i)d+=`M${a.x} ${a.y}`;else{const q=P.pts[i-1];d+=`C${q.o.x} ${q.o.y} ${a.i.x} ${a.i.y} ${a.x} ${a.y}`}});if(close&&P.pts.length>1){const q=P.pts.at(-1),a=P.pts[0];d+=`C${q.o.x} ${q.o.y} ${a.i.x} ${a.i.y} ${a.x} ${a.y}Z`}return d};
+function penDown(p){if(!pen)pen={pts:[],closed:false};const f=pen.pts[0];
+ if(pen.pts.length>2&&Math.hypot(p.x-f.x,p.y-f.y)<8/Z){pen.closed=true;penEnd();return}
+ const a={x:p.x,y:p.y,o:{x:p.x,y:p.y},i:{x:p.x,y:p.y}};pen.pts.push(a);drag={k:'pn',a};penDraw()}
+function penDraw(cur){tmp.innerHTML='';if(!pen)return;const s=1/Z;let d=penD(pen);
+ if(cur&&pen.pts.length){const a=pen.pts.at(-1);d+=`C${a.o.x} ${a.o.y} ${cur.x} ${cur.y} ${cur.x} ${cur.y}`}
+ tmp.appendChild(mk('path',{d,fill:'none',stroke:'#7c5cff','stroke-width':2*s}));
+ pen.pts.forEach(a=>tmp.appendChild(mk('rect',{x:a.x-3*s,y:a.y-3*s,width:6*s,height:6*s,fill:'#fff',stroke:'#7c5cff','stroke-width':s})))}
+function penEnd(){const P=pen;pen=null;tmp.innerHTML='';if(!P||P.pts.length<2)return;const q=st();if(!P.closed)q.fill='none';if(q.stroke==='none'&&q.fill==='none')q.stroke='#14161a';add(mk('path',{d:penD(P,P.closed),...q}))}
+// ---- susunan
+const act={front:()=>sel.forEach(e=>art.appendChild(e)),back:()=>[...sel].reverse().forEach(e=>art.insertBefore(e,art.firstChild)),
+ up:()=>sel.forEach(e=>{const n=e.nextElementSibling;n&&art.insertBefore(n,e)}),down:()=>sel.forEach(e=>{const p=e.previousElementSibling;p&&art.insertBefore(e,p)}),
+ dup:()=>{sel=sel.map(e=>{const c=e.cloneNode(true),m=getM(c);m[4]+=12;m[5]+=12;setM(c,m);art.appendChild(c);return c})},
+ del:()=>{sel.forEach(e=>e.remove());sel=[]},
+ grp:()=>{if(sel.length<2)return;const g=mk('g');art.appendChild(g);sel.forEach(e=>g.appendChild(e));sel=[g]},
+ ung:()=>{const o=[];sel.forEach(g=>{if(g.tagName!=='g')return;const gm=getM(g);[...g.children].forEach(c=>{setM(c,mul(gm,getM(c)));art.insertBefore(c,g);o.push(c)});g.remove()});if(o.length)sel=o}};
+const run=k=>{if(sel.length){act[k]();commit()}};
+document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>run(b.dataset.a));
+// ---- sifat
+const P={fill:()=>$('#fnone').checked?'none':$('#fill').value,stroke:()=>$('#snone').checked?'none':$('#stroke').value,'stroke-width':()=>$('#sw').value,opacity:()=>$('#op').value,'font-size':()=>$('#fs').value};
+[['#fill','fill'],['#fnone','fill'],['#stroke','stroke'],['#snone','stroke'],['#sw','stroke-width'],['#op','opacity'],['#fs','font-size']].forEach(([s,k])=>{const e=$(s);
+ e.addEventListener('input',()=>{sel.flatMap(x=>x.tagName==='g'?[...x.querySelectorAll('*')]:[x]).forEach(el=>{if(k==='font-size'&&el.tagName!=='text')return;el.setAttribute(k,P[k]())});drawUI()});
+ e.addEventListener('change',()=>sel.length&&commit())});
+function readProps(){const e=sel[0];if(!e||e.tagName==='g')return;const f=e.getAttribute('fill'),s=e.getAttribute('stroke');$('#fnone').checked=f==='none';$('#snone').checked=s==='none'||!s;
+ if(/^#[0-9a-f]{6}$/i.test(f))$('#fill').value=f;if(/^#[0-9a-f]{6}$/i.test(s))$('#stroke').value=s;
+ if(e.getAttribute('stroke-width'))$('#sw').value=e.getAttribute('stroke-width');$('#op').value=e.getAttribute('opacity')||1;if(e.getAttribute('font-size'))$('#fs').value=e.getAttribute('font-size')}
+const NM={rect:'Segi empat',ellipse:'Elips',circle:'Bulatan',line:'Garis',path:'Laluan',text:'Teks',g:'Kumpulan',polygon:'Poligon',polyline:'Poligaris'};
+function layers(){const L=$('#layers');L.innerHTML='';[...art.children].reverse().forEach(el=>{const d=document.createElement('div'),h=el.getAttribute('visibility')==='hidden',t=el.tagName.toLowerCase();d.className='ly'+(sel.includes(el)?' on':'');
+ const ey=document.createElement('span');ey.className='eye';ey.textContent=h?'○':'●';ey.onclick=ev=>{ev.stopPropagation();h?el.removeAttribute('visibility'):el.setAttribute('visibility','hidden');sel=sel.filter(x=>x!==el);commit()};
+ const n=document.createElement('span');n.textContent=(NM[t]||t)+(t==='text'?': '+el.textContent.slice(0,12):'');d.append(ey,n);
+ d.onclick=ev=>{if(ev.shiftKey)sel=sel.includes(el)?sel.filter(x=>x!==el):[...sel,el];else sel=[el];sync()};L.appendChild(d)})}
+function sync(){drawUI();readProps();layers()}
+// ---- eksport
+const svgStr=()=>`<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="${NS}" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${art.innerHTML}</svg>`;
+async function png(sc,bg){const u=URL.createObjectURL(new Blob([svgStr()],{type:'image/svg+xml'})),im=new Image();await new Promise((r,j)=>{im.onload=r;im.onerror=j;im.src=u});const c=document.createElement('canvas');c.width=W*sc;c.height=H*sc;const g=c.getContext('2d');if(bg){g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height)}g.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);return new Promise(r=>c.toBlob(r,'image/png'))}
+const cx=document.createElement('canvas').getContext('2d'),n3=v=>+(+v).toFixed(3);
+function rgb(c){if(!c||c==='none')return null;cx.fillStyle='#000';cx.fillStyle=c;const h=cx.fillStyle;return h[0]==='#'?[1,3,5].map(i=>parseInt(h.substr(i,2),16)):h.match(/[\d.]+/g).slice(0,3).map(Number)}
+function pathOps(d){const T=d.match(/[a-zA-Z]|-?\d*\.?\d+(?:e[-+]?\d+)?/gi)||[];let i=0,c='',x=0,y=0,sx=0,sy=0,px=0,py=0,o='';const nx=()=>parseFloat(T[i++]),L=(a,b)=>`${n3(a)} ${n3(b)} l `,C=(a,b,c2,d2,e,f)=>`${[a,b,c2,d2,e,f].map(n3).join(' ')} c `;
+ while(i<T.length){if(/[a-zA-Z]/.test(T[i]))c=T[i++];const r=c===c.toLowerCase(),K=c.toUpperCase(),ex=r?x:0,ey=r?y:0;
+  if(K==='Z'){o+='h ';x=sx;y=sy;px=x;py=y;continue}
+  if(K==='M'){x=nx()+ex;y=nx()+ey;sx=x;sy=y;o+=`${n3(x)} ${n3(y)} m `;c=r?'l':'L'}
+  else if(K==='L'){x=nx()+ex;y=nx()+ey;o+=L(x,y)}
+  else if(K==='H'){x=nx()+ex;o+=L(x,y)}else if(K==='V'){y=nx()+ey;o+=L(x,y)}
+  else if(K==='C'){const a=nx()+ex,b=nx()+ey,c2=nx()+ex,d2=nx()+ey,e=nx()+ex,f=nx()+ey;o+=C(a,b,c2,d2,e,f);px=c2;py=d2;x=e;y=f;continue}
+  else if(K==='S'){const a=2*x-px,b=2*y-py,c2=nx()+ex,d2=nx()+ey,e=nx()+ex,f=nx()+ey;o+=C(a,b,c2,d2,e,f);px=c2;py=d2;x=e;y=f;continue}
+  else if(K==='Q'){const qx=nx()+ex,qy=nx()+ey,e=nx()+ex,f=nx()+ey;o+=C(x+2/3*(qx-x),y+2/3*(qy-y),e+2/3*(qx-e),f+2/3*(qy-f),e,f);x=e;y=f}
+  else if(K==='A'){i+=5;x=nx()+ex;y=nx()+ey;o+=L(x,y)}else break;
+  px=x;py=y}
+ return o}
+function pdf(){const gs=[],al=a=>{let i=gs.indexOf(a);if(i<0)i=gs.push(a)-1;return`/G${i} gs `};let o='';const F=.5523;
+ function emit(el,inh){if(el.getAttribute('visibility')==='hidden')return;const t=el.tagName.toLowerCase(),m=getM(el),g={fill:el.getAttribute('fill')??inh.fill,stroke:el.getAttribute('stroke')??inh.stroke,sw:el.getAttribute('stroke-width')??inh.sw},v=k=>+(el.getAttribute(k)||0);
+  o+=`q ${m.map(n3).join(' ')} cm `;
+  if(t==='g')[...el.children].forEach(c=>emit(c,g));
+  else{const op=+(el.getAttribute('opacity')??1);if(op<1)o+=al(op);const f=rgb(g.fill),s=rgb(g.stroke);
+   if(f)o+=f.map(x=>n3(x/255)).join(' ')+' rg ';if(s)o+=s.map(x=>n3(x/255)).join(' ')+' RG '+n3(g.sw)+' w ';
+   if(t==='text'){if(f){const fs=+el.getAttribute('font-size')||16;o+=`1 0 0 -1 ${n3(v('x'))} ${n3(v('y'))} cm BT /F1 ${fs} Tf (${el.textContent.replace(/[^\x20-\x7e]/g,'?').replace(/([\\()])/g,'\\$1')}) Tj ET `}}
+   else{let p='';
+    if(t==='rect')p=`${v('x')} ${v('y')} ${v('width')} ${v('height')} re `;
+    else if(t==='ellipse'||t==='circle'){const X=v('cx'),Y=v('cy'),a=t==='circle'?v('r'):v('rx'),b=t==='circle'?v('r'):v('ry'),k=F;p=`${n3(X+a)} ${n3(Y)} m `+[[X+a,Y+b*k,X+a*k,Y+b,X,Y+b],[X-a*k,Y+b,X-a,Y+b*k,X-a,Y],[X-a,Y-b*k,X-a*k,Y-b,X,Y-b],[X+a*k,Y-b,X+a,Y-b*k,X+a,Y]].map(q=>q.map(n3).join(' ')+' c ').join('')+'h '}
+    else if(t==='line')p=`${v('x1')} ${v('y1')} m ${v('x2')} ${v('y2')} l `;
+    else if(t==='polygon'||t==='polyline'){const q=(el.getAttribute('points')||'').trim().split(/[\s,]+/).map(Number);for(let i=0;i<q.length-1;i+=2)p+=`${q[i]} ${q[i+1]} ${i?'l':'m'} `;if(t==='polygon')p+='h '}
+    else if(t==='path')p=pathOps(el.getAttribute('d')||'');
+    if(p)o+=p+(f&&s?'B ':f?'f ':s?'S ':'n ')}}
+  o+='Q '}
+ [...art.children].forEach(c=>emit(c,{fill:'#000',stroke:'none',sw:'1'}));
+ const cs=`1 0 0 -1 0 ${n3(H)} cm `+o,gd=gs.map((a,i)=>`/G${i}<</ca ${a}/CA ${a}>>`).join('');
+ const ob=['<</Type/Catalog/Pages 2 0 R>>','<</Type/Pages/Kids[3 0 R]/Count 1>>',`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${n3(W)} ${n3(H)}]/Contents 4 0 R/Resources<</Font<</F1 5 0 R>>/ExtGState<<${gd}>>>>>>`,`<</Length ${cs.length}>>\nstream\n${cs}\nendstream`,'<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>'];
+ let out='%PDF-1.4\n',off=[];ob.forEach((b,i)=>{off.push(out.length);out+=`${i+1} 0 obj\n${b}\nendobj\n`});const xr=out.length;
+ out+=`xref\n0 ${ob.length+1}\n0000000000 65535 f \n`+off.map(q=>String(q).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<</Size ${ob.length+1}/Root 1 0 R>>\nstartxref\n${xr}\n%%EOF`;
+ return new Blob([out],{type:'application/pdf'})}
+$('#exp').onchange=async e=>{const v=e.target.value;e.target.value='';if(!v)return;
+ if(v==='svg')dl(new Blob([svgStr()],{type:'image/svg+xml'}),'illucraft.svg');
+ else if(v.startsWith('png'))dl(await png(+v.slice(3),$('#pbg').checked),`illucraft@${v.slice(3)}x.png`);
+ else dl(pdf(),'illucraft.'+v)};
+// ---- fail
+async function impSvg(f){const d=new DOMParser().parseFromString(await f.text(),'image/svg+xml').documentElement;if(d.tagName!=='svg')return alert('Fail SVG tidak sah.');
+ const vb=(d.getAttribute('viewBox')||'').split(/[\s,]+/).map(Number);
+ if(!art.children.length){W=vb[2]||parseFloat(d.getAttribute('width'))||W;H=vb[3]||parseFloat(d.getAttribute('height'))||H;$('#aw').value=Math.round(W);$('#ah').value=Math.round(H)}
+ const ad=[];[...d.children].forEach(c=>{if(/^(defs|style|title|desc|metadata|script)$/i.test(c.tagName))return;const n=document.importNode(c,true);art.appendChild(n);try{const k=n.transform.baseVal.consolidate();if(k){const m=k.matrix;setM(n,[m.a,m.b,m.c,m.d,m.e,m.f])}}catch{}ad.push(n)});
+ sel=ad;commit();fit()}
+$('#bn').onclick=()=>confirm('Mulakan dokumen baru? Kerja semasa akan hilang.')&&load(JSON.stringify({w:800,h:600,art:''}));
+$('#bo').onclick=()=>$('#fo').click();$('#bi').onclick=()=>$('#fi').click();
+$('#fo').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)try{load(await f.text())}catch{alert('Fail projek tidak sah.')}};
+$('#fi').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)impSvg(f)};
+const saveProj=()=>dl(new Blob([doc()],{type:'application/json'}),'projek.illucraft');
+$('#bs').onclick=saveProj;$('#bu').onclick=undo;$('#br').onclick=redo;$('#bf').onclick=fit;
+$('#b1').onclick=()=>{const r=svg.getBoundingClientRect();Z=1;PX=(r.width-W)/2;PY=(r.height-H)/2;view()};
+$('#aw').onchange=$('#ah').onchange=()=>{W=Math.max(10,+$('#aw').value||W);H=Math.max(10,+$('#ah').value||H);view();save()};
+// ---- papan kekunci
+addEventListener('keydown',e=>{if(['INPUT','SELECT'].includes(e.target.tagName)&&e.target.type!=='checkbox')return;const k=e.key.toLowerCase(),c=e.ctrlKey||e.metaKey;
+ if(c){const f={z:()=>e.shiftKey?redo():undo(),y:redo,d:()=>run('dup'),a:()=>{sel=[...art.children];sync()},g:()=>run(e.shiftKey?'ung':'grp'),s:saveProj}[k];if(f){e.preventDefault();f()}return}
+ if(k===' '){space=true;e.preventDefault();return}
+ if(k==='enter'||k==='escape'){if(pen)penEnd();else if(k==='escape'){sel=[];sync()}return}
+ if(k==='delete'||k==='backspace'){run('del');return}
+ if(k.startsWith('arrow')&&sel.length){const d=e.shiftKey?10:1,v={arrowleft:[-d,0],arrowright:[d,0],arrowup:[0,-d],arrowdown:[0,d]}[k];sel.forEach(el=>{const m=getM(el);m[4]+=v[0];m[5]+=v[1];setM(el,m)});drawUI();clearTimeout(nt);nt=setTimeout(commit,400);e.preventDefault();return}
+ if(k.length===1&&'vrelpth'.includes(k))setTool(k)});
+addEventListener('keyup',e=>{if(e.key===' ')space=false});
+addEventListener('resize',view);
+// ---- PWA
+let dp;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$('#inst').hidden=false});
+$('#inst').onclick=async()=>{if(dp){dp.prompt();await dp.userChoice;dp=null;$('#inst').hidden=true}};
+if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
+// ---- mula
+setTool('v');
+try{const s=localStorage.getItem('illucraft');load(s||JSON.stringify({w:800,h:600,art:''}))}catch{load(JSON.stringify({w:800,h:600,art:''}))}
+</script></body></html>
