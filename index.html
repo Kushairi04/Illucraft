@@ -209,7 +209,7 @@ dialog p{margin:0 0 12px;color:#c5cad8;white-space:pre-line;line-height:1.5}
 <input type=file id=fo hidden accept=".illucai,.illucraft,.json">
 <input type=file id=fi hidden accept=".svg,image/svg+xml" multiple>
 <input type=file id=fim hidden accept="image/*,.svg,.png,.jpg,.jpeg,.webp,.gif,.bmp,.avif" multiple>
-<input type=file id=fai hidden accept=".ai,.ait,.eps,.pdf,application/vnd.adobe.illustrator,application/illustrator,application/postscript,application/pdf" multiple>
+<input type=file id=fai hidden accept=".ai,.ait,.eps,.ps,.pdf,application/vnd.adobe.illustrator,application/illustrator,application/postscript,application/pdf" multiple>
 </header>
 
 <!-- Context-Sensitive Control Bar -->
@@ -2563,128 +2563,37 @@ function findPdfOffset(buf){
 }
 
 function patColor(a){
-  if(!a||!a.length)return null;
+  if(!a)return null;
+  if(typeof a==='string')return a;
+  if(ArrayBuffer.isView(a))a=Array.from(a);
+  if(!a.length)return null;
+  if(a.length===1&&typeof a[0]==='number'){
+    const g=Math.max(0,Math.min(255,Math.round((a[0]<=1?a[0]*255:a[0]))));
+    return'#'+[g,g,g].map(v=>v.toString(16).padStart(2,'0')).join('');
+  }
   if(a.length===3&&a.every(v=>typeof v==='number')){
     const s=Math.max(...a)<=1?255:1;
     return'#'+a.map(v=>Math.max(0,Math.min(255,Math.round(v*s))).toString(16).padStart(2,'0')).join('');
   }
-  const f=(x,d=0)=>{if(d>6||!Array.isArray(x))return null;if(typeof x[0]==='string'&&/^#[0-9a-f]{6}$/i.test(x[0]))return x[0];if(x.length>=2&&typeof x[1]==='string'&&/^#[0-9a-f]{6}$/i.test(x[1]))return x[1];for(const y of x){const r=f(y,d+1);if(r)return r}return null};
+  if(a.length===4&&a.every(v=>typeof v==='number')){
+    const[c,m,y,k]=a,s=Math.max(c,m,y,k)>1?255:1;
+    return'#'+[255*(1-c/s)*(1-k/s),255*(1-m/s)*(1-k/s),255*(1-y/s)*(1-k/s)].map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('');
+  }
+  const f=(x,d=0)=>{if(d>6)return null;if(ArrayBuffer.isView(x))x=Array.from(x);if(!Array.isArray(x))return null;if(typeof x[0]==='string'&&/^#[0-9a-f]{6}$/i.test(x[0]))return x[0];if(x.length>=2&&typeof x[1]==='string'&&/^#[0-9a-f]{6}$/i.test(x[1]))return x[1];for(const y of x){const r=f(y,d+1);if(r)return r}return null};
   try{return f(a)}catch{return null}
 }
 
 async function pickPdfPages(pdf){
-  const n=pdf.numPages;
-  if(n<=1)return[1];
-  const dlg=$('#dlgPages'),grid=$('#pageGrid');
-  grid.innerHTML='';
-  let chosen=1;
-  const maxThumb=Math.min(n,24);
-  for(let p=1;p<=maxThumb;p++){
-    const card=document.createElement('div');
-    card.className='pg-card'+(p===1?' on':'');
-    const c=document.createElement('canvas');
-    const lbl=document.createElement('span');
-    lbl.textContent=`Artboard ${p}`;
-    card.append(c,lbl);
-    card.onclick=()=>{chosen=p;grid.querySelectorAll('.pg-card').forEach(x=>x.classList.remove('on'));card.classList.add('on')};
-    grid.appendChild(card);
-    pdf.getPage(p).then(pg=>{
-      const vp0=pg.getViewport({scale:1});
-      const sc=Math.min(140/vp0.width,110/vp0.height);
-      const vp=pg.getViewport({scale:sc});
-      c.width=vp.width;c.height=vp.height;
-      pg.render({canvasContext:c.getContext('2d'),viewport:vp});
-    }).catch(()=>{});
-  }
-  if(n>maxThumb){
-    const note=document.createElement('div');
-    note.style.cssText='grid-column:1/-1;color:var(--m);font-size:11px;padding:4px';
-    note.textContent=`Showing first ${maxThumb} of ${n} artboards.`;
-    grid.appendChild(note);
-  }
-  return new Promise(res=>{
-    const cancel=$('#dlgPagesCancel'),all=$('#dlgPagesAll'),ok=$('#dlgPagesOk');
-    const done=v=>{dlg.close();cancel.onclick=null;all.onclick=null;ok.onclick=null;res(v)};
-    cancel.onclick=()=>done([]);
-    all.onclick=()=>done(Array.from({length:n},(_,i)=>i+1));
-    ok.onclick=()=>done([chosen]);
-    dlg.oncancel=()=>done([]);
-    dlg.showModal();
-  });
-}
-
-function impEPS(text,fileName){
-  const bbM=text.match(/%%(?:HiRes)?BoundingBox:\s*([+-]?\d*\.?\d+)\s+([+-]?\d*\.?\d+)\s+([+-]?\d*\.?\d+)\s+([+-]?\d*\.?\d+)/);
-  const bx=bbM?+bbM[1]:0,by=bbM?+bbM[2]:0,bw=bbM?Math.max(10,+bbM[3]-bx):800,bh=bbM?Math.max(10,+bbM[4]-by):600;
-  if(!art.children.length){const ab=curAb();ab.w=Math.round(bw);ab.h=Math.round(bh)}
-  const rootGrp=mk('g');rootGrp.dataset.name=(fileName||'Illustrator AI').replace(/\.[^.]+$/,'');
-  let curParent=rootGrp;
-  const grpStack=[];
-  const cleaned=text.replace(/%[^\r\n]*/g,' ');
-  const toks=cleaned.match(/\((?:\\.|[^\\)])*\)|\[|\]|[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?|\*?[a-zA-Z_]+/g)||[];
-  const st=[],gStk=[];
-  const CAP=['butt','round','square'],JN=['miter','round','bevel'];
-  let gs={ctm:[1,0,0,-1,-bx,by+bh],fill:'#000000',stroke:'#000000',lw:1,cap:'butt',join:'miter',dash:null,compound:false},d='',cx_=0,cy_=0,count=0;
-  const f=v=>+v.toFixed(2),hex=a=>'#'+a.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('');
-  const cmykHex=(c,m,y,k)=>{const s=Math.max(c,m,y,k)>1?255:1;return hex([255*(1-c/s)*(1-k/s),255*(1-m/s)*(1-k/s),255*(1-y/s)*(1-k/s)])};
-  const T=(x,y)=>{const m=gs.ctm;return[f(m[0]*x+m[2]*y+m[4]),f(m[1]*x+m[3]*y+m[5])]};
-  const popN=n=>{const r=[];while(n--&&st.length){const v=st.pop();if(!v.startsWith('('))r.unshift(parseFloat(v)||0);else n++}return r};
-  const flush=(doF,doS)=>{
-    if(d&&(doF||doS)){
-      const el=mk('path',{d,fill:doF?gs.fill:'none',stroke:doS?gs.stroke:'none','stroke-width':f(gs.lw),'stroke-linecap':gs.cap,'stroke-linejoin':gs.join});
-      if(gs.dash)el.setAttribute('stroke-dasharray',gs.dash);
-      if(gs.compound)el.setAttribute('fill-rule','evenodd');
-      curParent.appendChild(el);count++;
-    }
-    d='';
-  };
-  for(let idx=0;idx<toks.length;idx++){
-    const tk=toks[idx];
-    if(tk.startsWith('(')||tk==='['||tk===']'||!isNaN(parseFloat(tk))){st.push(tk);continue}
-    switch(tk){
-      case'q':gStk.push({...gs,ctm:gs.ctm.slice()});break;
-      case'Q':if(gStk.length)gs=gStk.pop();break;
-      case'u':{const g=mk('g');curParent.appendChild(g);grpStack.push(curParent);curParent=g;break}
-      case'U':{if(grpStack.length)curParent=grpStack.pop();break}
-      case'*u':{gs.compound=true;break}
-      case'*U':{gs.compound=false;break}
-      case'cm':{const m=popN(6);if(m.length===6)gs.ctm=mul(gs.ctm,m);break}
-      case'w':{const[w]=popN(1);gs.lw=w||1;break}
-      case'J':{const[c]=popN(1);gs.cap=CAP[c]||'butt';break}
-      case'j':{const[j]=popN(1);gs.join=JN[j]||'miter';break}
-      case'd':{const nums=[];while(st.length){const v=st.pop();if(v==='[')break;if(v!==']'&&!isNaN(parseFloat(v)))nums.unshift(f(parseFloat(v)))}gs.dash=nums.length?nums.join(' '):null;break}
-      case'g':{const[v]=popN(1);const c=v>1?v:v*255;gs.fill=hex([c,c,c]);break}
-      case'G':{const[v]=popN(1);const c=v>1?v:v*255;gs.stroke=hex([c,c,c]);break}
-      case'rg':case'xa':{const[r,g,b]=popN(3);const s=Math.max(r,g,b)<=1?255:1;gs.fill=hex([r*s,g*s,b*s]);break}
-      case'RG':case'Xa':{const[r,g,b]=popN(3);const s=Math.max(r,g,b)<=1?255:1;gs.stroke=hex([r*s,g*s,b*s]);break}
-      case'k':{const[c,m,y,k]=popN(4);gs.fill=cmykHex(c,m,y,k);break}
-      case'K':{const[c,m,y,k]=popN(4);gs.stroke=cmykHex(c,m,y,k);break}
-      case'x':{const[c,m,y,k]=popN(5);gs.fill=cmykHex(c,m,y,k);break}
-      case'X':{const[c,m,y,k]=popN(5);gs.stroke=cmykHex(c,m,y,k);break}
-      case'm':{const[x,y]=popN(2);const p=T(x,y);d+=`M${p[0]} ${p[1]}`;cx_=x;cy_=y;break}
-      case'l':case'L':{const[x,y]=popN(2);const p=T(x,y);d+=`L${p[0]} ${p[1]}`;cx_=x;cy_=y;break}
-      case'c':case'C':{const[x1,y1,x2,y2,x3,y3]=popN(6);const p1=T(x1,y1),p2=T(x2,y2),p3=T(x3,y3);d+=`C${p1[0]} ${p1[1]} ${p2[0]} ${p2[1]} ${p3[0]} ${p3[1]}`;cx_=x3;cy_=y3;break}
-      case'v':case'V':{const[x2,y2,x3,y3]=popN(4);const p1=T(cx_,cy_),p2=T(x2,y2),p3=T(x3,y3);d+=`C${p1[0]} ${p1[1]} ${p2[0]} ${p2[1]} ${p3[0]} ${p3[1]}`;cx_=x3;cy_=y3;break}
-      case'y':case'Y':{const[x1,y1,x3,y3]=popN(4);const p1=T(x1,y1),p2=T(x3,y3);d+=`C${p1[0]} ${p1[1]} ${p2[0]} ${p2[1]} ${p2[0]} ${p2[1]}`;cx_=x3;cy_=y3;break}
-      case'h':case'H':d+='Z';break;
-      case'f':case'F':flush(1,0);break;
-      case's':case'S':flush(0,1);break;
-      case'b':case'B':flush(1,1);break;
-      case'n':case'N':d='';break;
-    }
-  }
-  if(!count)return false;
-  art.appendChild(rootGrp);sel=[rootGrp];commit();fit();
-  toast(`Imported ${count} vector paths from Adobe Illustrator (.ai / EPS).`,4000);
-  return true;
-}
-
+// ... existing code ... -->
 async function impAI(file){
  let buf=new Uint8Array(await file.arrayBuffer());
+ const headText=new TextDecoder('latin1').decode(buf.subarray(0,Math.min(buf.length,65536)));
+ const xmpTitleM=headText.match(/<dc:title>[\s\S]*?<rdf:li[^>]*>([^<]+)<\/rdf:li>/i);
+ const docBaseName=(xmpTitleM&&xmpTitleM[1].trim())||file.name.replace(/\.[^.]+$/,'');
  const off=findPdfOffset(buf);
  if(off<0){
    const rawText=new TextDecoder('latin1').decode(buf);
-   if((rawText.includes('%!PS-Adobe')||rawText.includes('%%Creator: Adobe Illustrator'))&&impEPS(rawText,file.name))return;
+   if((rawText.includes('%!PS-Adobe')||rawText.includes('%%Creator: Adobe Illustrator'))&&impEPS(rawText,docBaseName))return;
    return uiAlert('This .ai file does not contain PDF-compatible or uncompressed PostScript vector data.\n\nIn Adobe Illustrator, choose File → Save As and check "Create PDF Compatible File", or export as SVG.','Cannot Import .AI File');
  }
  if(off>0)buf=buf.slice(off);
@@ -2704,7 +2613,7 @@ async function impAI(file){
 
   toast('Extracting vector paths, colors, layers & images…',0);
   const O=pdfjsLib.OPS,CAP=['butt','round','square'],JN=['miter','round','bevel'],BM={Multiply:'multiply',Screen:'screen',Overlay:'overlay',Darken:'darken',Lighten:'lighten'},f=v=>+v.toFixed(2);
-  const hex=a=>'#'+a.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('');
+  const hex=a=>{if(typeof a==='string')return a;const arr=ArrayBuffer.isView(a)?Array.from(a):a;return'#'+arr.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('')};
   const cmykHex=(c,m,y,k)=>{const s=Math.max(c,m,y,k)>1?255:1;return hex([255*(1-c/s)*(1-k/s),255*(1-m/s)*(1-k/s),255*(1-y/s)*(1-k/s)])};
   let offsetX=0,totalVectors=0,totalTexts=0,totalImages=0;
   const importedRoots=[];
@@ -2716,62 +2625,15 @@ async function impAI(file){
     if(pIdx===0&&!art.children.length){
       const ab=curAb();ab.w=pw;ab.h=ph;offsetX=ab.x;
     }else if(pIdx>0){
-      artboards.push({name:`${file.name.replace(/\.[^.]+$/,'')} - ${pageNum}`,x:offsetX,y:curAb().y,w:pw,h:ph});
+      artboards.push({name:`${docBaseName} - ${pageNum}`,x:offsetX,y:curAb().y,w:pw,h:ph});
     }
 
     const rootGrp=mk('g');
-    rootGrp.dataset.name=pagesToImport.length>1?`${file.name.replace(/\.[^.]+$/,'')} (Artboard ${pageNum})`:file.name.replace(/\.[^.]+$/,'');
+    rootGrp.dataset.name=pagesToImport.length>1?`${docBaseName} (Artboard ${pageNum})`:docBaseName;
     setM(rootGrp,[1,0,0,1,offsetX,pIdx===0?curAb().y:curAb().y]);
     let curGrp=rootGrp;
     const grpStack=[];
-
-    const opList=await page.getOperatorList();
-    let gs={ctm:[1,0,0,-1,0,ph],fill:'#000000',stroke:'#000000',lw:1,cap:'butt',join:'miter',dash:null,fa:1,sa:1,bm:null,clip:null};
-    const stk=[],T=(x,y)=>{const m=gs.ctm;return[f(m[0]*x+m[2]*y+m[4]),f(m[1]*x+m[3]*y+m[5])]};
-    let d='',pend=null,vcount=0;
-
-    const imgToDataUrl=im=>{
-      if(!im||!im.width||!im.height)return null;
-      if(im.bitmap){
-        const c=document.createElement('canvas');c.width=im.width;c.height=im.height;
-        c.getContext('2d').drawImage(im.bitmap,0,0);return c.toDataURL('image/png');
-      }
-      if(!im.data)return null;
-      const c=document.createElement('canvas');c.width=im.width;c.height=im.height;
-      const ctx=c.getContext('2d'),imgData=ctx.createImageData(im.width,im.height),dst=imgData.data,src=im.data,n=im.width*im.height;
-      if(im.kind===1){for(let i=0;i<n;i++){const bit=(src[i>>3]>>(7-(i&7)))&1,v=bit?255:0;dst[i*4]=dst[i*4+1]=dst[i*4+2]=v;dst[i*4+3]=255}}
-      else if(im.kind===2){for(let i=0;i<n;i++){dst[i*4]=src[i*3];dst[i*4+1]=src[i*3+1];dst[i*4+2]=src[i*3+2];dst[i*4+3]=255}}
-      else{dst.set(src.subarray(0,n*4))}
-      ctx.putImageData(imgData,0,0);
-      return c.toDataURL('image/png');
-    };
-
-    const getObj=(id)=>new Promise(res=>{
-      try{
-        const pool=String(id).startsWith('g_')?page.commonObjs:page.objs;
-        if(pool.has(id))return res(pool.get(id));
-        pool.get(id,v=>res(v));
-        setTimeout(()=>res(null),350);
-      }catch{res(null)}
-    });
-
-    const flush=(doF,doS,rule)=>{
-      if(pend&&d){
-        const ng=mk('g');ng.dataset.clip=pend+'|'+d;
-        curGrp.appendChild(ng);grpStack.push({parent:curGrp,depth:stk.length});curGrp=ng;
-        gs.clip=true;pend=null;
-      }
-      if(d&&(doF||doS)){
-        const el=mk('path',{d,fill:doF?gs.fill:'none',stroke:doS?gs.stroke:'none','stroke-width':f(gs.lw*Math.hypot(gs.ctm[0],gs.ctm[1])),'stroke-linecap':gs.cap,'stroke-linejoin':gs.join});
-        if(rule==='E')el.setAttribute('fill-rule','evenodd');
-        if(gs.dash)el.setAttribute('stroke-dasharray',gs.dash);
-        const op=doF?gs.fa:gs.sa;if(op<1)el.setAttribute('opacity',f(op));
-        if(gs.bm)el.style.mixBlendMode=gs.bm;
-        curGrp.appendChild(el);vcount++;totalVectors++;
-      }
-      d='';pend=null;
-    };
-
+// ... existing code ... -->
     for(let i=0;i<opList.fnArray.length;i++){
       const fn=opList.fnArray[i],a=opList.argsArray[i];
       if(fn===O.save){stk.push({...gs,ctm:gs.ctm.slice(),clip:false})}
@@ -2779,129 +2641,36 @@ async function impAI(file){
         while(grpStack.length&&grpStack.at(-1).depth>=stk.length){curGrp=grpStack.pop().parent}
         if(stk.length)gs=stk.pop();
       }
+      else if(fn===O.paintFormXObjectBegin){
+        stk.push({...gs,ctm:gs.ctm.slice(),clip:false});
+        if(a&&a[0]&&a[0].length===6)gs.ctm=mul(gs.ctm,a[0]);
+        const fg=mk('g');fg.dataset.name='Form Group';
+        curGrp.appendChild(fg);grpStack.push({parent:curGrp,depth:stk.length});curGrp=fg;
+      }
+      else if(fn===O.paintFormXObjectEnd){
+        while(grpStack.length&&grpStack.at(-1).depth>=stk.length){curGrp=grpStack.pop().parent}
+        if(stk.length)gs=stk.pop();
+      }
       else if(fn===O.transform)gs.ctm=mul(gs.ctm,a);
       else if(fn===O.setLineWidth)gs.lw=a[0];
-      else if(fn===O.setLineCap)gs.cap=CAP[a[0]]||'butt';
-      else if(fn===O.setLineJoin)gs.join=JN[a[0]]||'miter';
-      else if(fn===O.setDash)gs.dash=a[0]&&a[0].length?a[0].map(f).join(' '):null;
-      else if(fn===O.setFillRGBColor)gs.fill=hex(a);
-      else if(fn===O.setStrokeRGBColor)gs.stroke=hex(a);
-      else if(fn===O.setFillCMYKColor)gs.fill=cmykHex(...a);
-      else if(fn===O.setStrokeCMYKColor)gs.stroke=cmykHex(...a);
-      else if(fn===O.setFillGray){const c=a[0]>1?a[0]:a[0]*255;gs.fill=hex([c,c,c])}
-      else if(fn===O.setStrokeGray){const c=a[0]>1?a[0]:a[0]*255;gs.stroke=hex([c,c,c])}
-      else if(fn===O.setFillColorN){const c=patColor(a);if(c)gs.fill=c}
-      else if(fn===O.setStrokeColorN){const c=patColor(a);if(c)gs.stroke=c}
-      else if(fn===O.setGState)for(const[k,v]of a){if(k==='ca')gs.fa=v;else if(k==='CA')gs.sa=v;else if(k==='BM')gs.bm=BM[v]||null}
-      else if(fn===O.clip)pend='N';else if(fn===O.eoClip)pend='E';
-      else if(fn===O.beginMarkedContentProps){
-        const props=a&&a[1];
-        if(props&&(props.type==='OC'||props.name)){
-          const lg=mk('g');lg.dataset.name=String(props.name||'Layer');
-          curGrp.appendChild(lg);grpStack.push({parent:curGrp,depth:stk.length});curGrp=lg;
-        }
-      }
-      else if(fn===O.endMarkedContent){
-        if(grpStack.length&&grpStack.at(-1).depth===stk.length)curGrp=grpStack.pop().parent;
-      }
-      else if(fn===O.paintImageXObject||fn===O.paintInlineImageXObject||fn===O.paintImageMaskXObject){
-        const imgObj=fn===O.paintInlineImageXObject?a[0]:await getObj(a[0]);
-        const uri=imgToDataUrl(imgObj);
-        if(uri){
-          const imEl=mk('image',{x:0,y:-1,width:1,height:1,preserveAspectRatio:'none'});
-          imEl.setAttributeNS(XL,'xlink:href',uri);
-          setM(imEl,[gs.ctm[0],gs.ctm[1],-gs.ctm[2],-gs.ctm[3],gs.ctm[4],gs.ctm[5]]);
-          if(gs.fa<1)imEl.setAttribute('opacity',f(gs.fa));
-          curGrp.appendChild(imEl);totalImages++;
-        }
-      }
-      else if(fn===O.constructPath){
-        const[ops,co]=a;let k=0;
-        for(const o of ops){
-          if(o===O.moveTo){const p=T(co[k++],co[k++]);d+=`M${p[0]} ${p[1]}`}
-          else if(o===O.lineTo){const p=T(co[k++],co[k++]);d+=`L${p[0]} ${p[1]}`}
-          else if(o===O.curveTo){const p1=T(co[k++],co[k++]),p2=T(co[k++],co[k++]),p3=T(co[k++],co[k++]);d+=`C${p1[0]} ${p1[1]} ${p2[0]} ${p2[1]} ${p3[0]} ${p3[1]}`}
-          else if(o===O.curveTo2){const p2=T(co[k++],co[k++]),p3=T(co[k++],co[k++]);d+=`Q${p2[0]} ${p2[1]} ${p3[0]} ${p3[1]}`}
-          else if(o===O.curveTo3){const p1=T(co[k++],co[k++]),p3=T(co[k++],co[k++]);d+=`Q${p1[0]} ${p1[1]} ${p3[0]} ${p3[1]}`}
-          else if(o===O.closePath)d+='Z';
-          else if(o===O.rectangle){const x=co[k++],y=co[k++],w=co[k++],h=co[k++],p=[T(x,y),T(x+w,y),T(x+w,y+h),T(x,y+h)];d+=`M${p[0][0]} ${p[0][1]}L${p[1][0]} ${p[1][1]}L${p[2][0]} ${p[2][1]}L${p[3][0]} ${p[3][1]}Z`}
-        }
-      }
-      else if(fn===O.fill)flush(1,0,'N');else if(fn===O.eoFill)flush(1,0,'E');else if(fn===O.stroke)flush(0,1);
-      else if(fn===O.closeStroke){d+='Z';flush(0,1)}else if(fn===O.fillStroke)flush(1,1,'N');else if(fn===O.eoFillStroke)flush(1,1,'E');
-      else if(fn===O.closeFillStroke){d+='Z';flush(1,1,'N')}else if(fn===O.closeEOFillStroke){d+='Z';flush(1,1,'E')}else if(fn===O.endPath)flush(0,0);
-    }
-
-    const tc=await page.getTextContent(),stls=tc.styles||{};
-    for(const it of tc.items){
-      if(!it.str||!it.str.trim())continue;
-      const m=it.transform,fs=Math.hypot(m[2],m[3])||12,fam=(stls[it.fontName]?.fontFamily||'Inter').replace(/['"]/g,'').split(',')[0].trim();
-      const t=mk('text',{x:0,y:0,'font-size':f(fs),'font-family':stack(fam),fill:'#14161a'});
-      t.textContent=it.str;setM(t,[m[0]/fs,-m[1]/fs,-m[2]/fs,m[3]/fs,f(m[4]),f(ph-m[5])]);curGrp.appendChild(t);totalTexts++;
-    }
-
-    if(rootGrp.children.length){
-      art.appendChild(rootGrp);
-      importedRoots.push(rootGrp);
-    }
-    offsetX+=pw+48;
-  }
-
-  toast('');
-  if(!importedRoots.length)return uiAlert('No vector artwork, images, or text were found in this file.','Empty Document');
-  sel=importedRoots;loadUsed();commit();fit();
-  const parts=[];
-  if(totalVectors)parts.push(`${totalVectors} vector paths`);
-  if(totalTexts)parts.push(`${totalTexts} text items`);
-  if(totalImages)parts.push(`${totalImages} images`);
-  toast(`Imported ${parts.join(', ')} from ${file.name}.`,4500);
- }catch(err){toast('');uiAlert('Could not import file: '+err.message,'Import Error')}
-}
-$('#bai').onclick=()=>$('#fai').click();
-$('#fai').onchange=async e=>{for(const f of [...e.target.files])await impAI(f);e.target.value=''};
-
-// ---- Drag-and-Drop onto Workspace
-let dragDepth=0;
-const dropOv=$('#dropOverlay');
-addEventListener('dragenter',e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files')){dragDepth++;dropOv.style.display='flex'}});
-addEventListener('dragleave',()=>{dragDepth=Math.max(0,dragDepth-1);if(!dragDepth)dropOv.style.display='none'});
-addEventListener('dragover',e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files'))e.preventDefault()});
+// ... existing code ... -->
 addEventListener('drop',async e=>{
   e.preventDefault();dragDepth=0;dropOv.style.display='none';
   const files=[...(e.dataTransfer?.files||[])];
   for(const f of files){
     const nm=f.name.toLowerCase();
     if(/\.(illucai|illucraft|json)$/.test(nm)){try{load(await f.text());toast('Project loaded.')}catch{uiAlert('Invalid project file.','Open Error')}}
-    else if(/\.(ai|ait|eps|pdf)$/.test(nm))await impAI(f);
+    else if(/\.(ai|ait|eps|ps|pdf)$/.test(nm))await impAI(f);
     else if(nm.endsWith('.svg')||f.type==='image/svg+xml')await impSvg(f);
     else if(f.type.startsWith('image/')||/\.(png|jpe?g|webp|gif|bmp|avif)$/.test(nm))await placeImageFile(f);
-    else uiAlert('Unsupported file type: '+f.name,'Unsupported File');
+    else{
+      const head=new TextDecoder('latin1').decode(new Uint8Array(await f.slice(0,1024).arrayBuffer()));
+      if(head.includes('%PDF-')||head.includes('%!PS-Adobe'))await impAI(f);
+      else if(head.includes('<svg'))await impSvg(f);
+      else uiAlert('Unsupported file type: '+f.name,'Unsupported File');
+    }
   }
 });
 
 // ---- Initial Boot: Restore Saved Session or Create Default Artboard
-try{
-  const saved=localStorage.getItem('illucai');
-  if(saved){
-    const d=JSON.parse(saved);
-    createTab({
-      title:d.title||'Untitled-1',
-      w:d.w||800,
-      h:d.h||600,
-      artboards:d.artboards||[{name:'Artboard 1',x:0,y:0,w:d.w||800,h:d.h||600}],
-      activeAb:d.activeAb||0,
-      guides:d.guides||[],
-      bleed:d.bleed||0,
-      ppi:d.ppi||300,
-      unit:d.unit||'px',
-      colorMode:d.colorMode||'RGB',
-      artHtml:d.art||''
-    },true);
-  }else{
-    createTab({title:'Untitled-1',w:800,h:600,unit:'px',colorMode:'RGB',artHtml:''},true);
-  }
-}catch{
-  createTab({title:'Untitled-1',w:800,h:600,unit:'px',colorMode:'RGB',artHtml:''},true);
-}
-</script>
-</body></html>
+// ... existing code ... -->
