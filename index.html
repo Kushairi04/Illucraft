@@ -28,6 +28,10 @@ aside h4{margin:12px 0 6px;font-size:12px;color:var(--m);font-weight:600}
 .ly.on{background:#33298a}.eye{width:14px;color:var(--m)}
 small{color:var(--m);display:block;margin-top:12px}
 .g input{width:100%}dialog{background:var(--p);color:var(--t);border:1px solid var(--l);border-radius:10px;max-width:90vw}dialog::backdrop{background:#000a}
+#cm{position:fixed;z-index:50;min-width:220px;background:var(--p);border:1px solid #343b4a;border-radius:8px;padding:4px;box-shadow:0 10px 30px #000a;display:none}
+#cm button{display:flex;justify-content:space-between;gap:24px;width:100%;border:0;background:none;text-align:left;padding:6px 10px;border-radius:5px}
+#cm button:hover:not(:disabled){background:var(--a)}#cm button:disabled{color:#5b6376;cursor:default}
+#cm i{font-style:normal;color:var(--m);font-size:11px}#cm hr{border:0;border-top:1px solid var(--l);margin:4px 2px}
 @media(max-width:760px){aside{width:156px}}
 </style></head><body>
 <header>
@@ -88,7 +92,9 @@ Ctrl+G / Ctrl+Shift+G  Group / Ungroup
 G Grid · Arrow keys nudge 1px (Shift 10px) · Delete Remove
 Enter / Esc  Finish pen path · double-click also finishes
 Shift  keeps proportions, 15° steps when rotating
-Double-click text  edit · Mouse wheel / pinch  zoom</pre><button onclick="this.parentNode.close()">Close</button></dialog>
+Double-click text  edit · Mouse wheel / pinch  zoom
+Right-click  context menu</pre><button onclick="this.parentNode.close()">Close</button></dialog>
+<div id=cm></div>
 <script>
 const NS='http://www.w3.org/2000/svg',$=s=>document.querySelector(s),svg=$('#svg'),vp=$('#vp'),art=$('#art'),ui=$('#ui'),tmp=$('#tmp'),board=$('#board');
 const ptrs=new Map();let pinch=null;let W=800,H=600,Z=1,PX=0,PY=0,tool='v',sel=[],hist=[],hi=-1,drag=null,pen=null,space=false,nt;
@@ -335,8 +341,31 @@ document.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>bool(b.dataset.b)
 $('#bimg').onclick=()=>$('#fim').click();
 $('#fim').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const u=await rd(f),im=new Image();im.onload=()=>{const k=Math.min(1,W*.8/im.width,H*.8/im.height),el=mk('image',{x:(W-im.width*k)/2,y:(H-im.height*k)/2,width:im.width*k,height:im.height*k});el.setAttributeNS('http://www.w3.org/1999/xlink','xlink:href',u);add(el)};im.src=u};
 ['#gr','#gs'].forEach(q=>$(q).addEventListener('input',view));$('#bhelp').onclick=()=>$('#dh').showModal();
+// ---- right-click context menu
+const cm=$('#cm'),mod=/Mac|iPhone|iPad/.test(navigator.platform)?'⌘':'Ctrl+';
+function closeCm(){cm.style.display='none';cm.innerHTML=''}
+function menu(items,x,y){cm.innerHTML='';items.forEach(it=>{if(it==='-'){cm.append(document.createElement('hr'));return}const[l,k,f,on=true]=it,b=document.createElement('button');b.disabled=!on;b.innerHTML='<span></span><i></i>';b.firstChild.textContent=l;b.lastChild.textContent=k||'';b.onclick=()=>{closeCm();f()};cm.append(b)});
+ cm.style.display='block';const r=cm.getBoundingClientRect();cm.style.left=Math.max(4,Math.min(x,innerWidth-r.width-4))+'px';cm.style.top=Math.max(4,Math.min(y,innerHeight-r.height-4))+'px'}
+svg.addEventListener('contextmenu',e=>{e.preventDefault();closeCm();
+ if(pen){penEnd();return}
+ const p=pt(e),el=hit(e.target);
+ if(el){if(!sel.includes(el)){sel=[el];sync()}}
+ else{const b=sel.length&&sbb();if(!(b&&p.x>=b.x&&p.x<=b.X&&p.y>=b.y&&p.y<=b.Y)&&!(e.target.dataset&&e.target.dataset.h)){sel=[];sync()}}
+ let clip=false;try{clip=JSON.parse(localStorage.getItem('illucraft_clip')||'[]').length>0}catch{}
+ let it;
+ if(sel.length){const hasG=sel.some(x=>x.tagName==='g'),shapes=sel.filter(x=>/^(path|rect|ellipse|circle|polygon)$/.test(x.tagName)).length>1;
+  it=[['Cut',mod+'X',()=>copy(true)],['Copy',mod+'C',()=>copy()],['Paste',mod+'V',paste,clip],['Duplicate',mod+'D',()=>run('dup')],['Delete','Del',()=>run('del')],'-',
+   ['Group',mod+'G',()=>run('grp'),sel.length>1],['Ungroup',mod+'Shift+G',()=>run('ung'),hasG],['Lock','',()=>run('lock')],'-',
+   ['Bring to front','',()=>run('front')],['Bring forward','',()=>run('up')],['Send backward','',()=>run('down')],['Send to back','',()=>run('back')],'-',
+   ['Rotate 90°','',()=>run('r90')],['Flip horizontal','',()=>run('fh')],['Flip vertical','',()=>run('fv')]];
+  if(shapes)it.push('-',['Pathfinder: Unite','',()=>bool('unite')],['Pathfinder: Subtract','',()=>bool('subtract')],['Pathfinder: Intersect','',()=>bool('intersect')],['Pathfinder: Exclude','',()=>bool('exclude')])}
+ else{it=[['Paste',mod+'V',paste,clip],['Select all',mod+'A',()=>{sel=[...art.children].filter(x=>!x.dataset.lock);sync()},art.children.length>0],'-',['Fit to screen','',fit],['Actual size (100%)','',()=>$('#b1').click()],['Toggle grid','G',()=>$('#gr').click()],['Toggle snap to grid','',()=>$('#sn').click()]];
+  if(art.querySelector('[data-lock]'))it.push('-',['Unlock all','',()=>{art.querySelectorAll('[data-lock]').forEach(x=>delete x.dataset.lock);commit()}])}
+ menu(it,e.clientX,e.clientY)});
+addEventListener('pointerdown',e=>{if(!e.target.closest||!e.target.closest('#cm'))closeCm()},true);
+addEventListener('keydown',e=>{if(e.key==='Escape')closeCm()},true);
+addEventListener('blur',closeCm);addEventListener('resize',closeCm);svg.addEventListener('wheel',closeCm,{passive:true});
 // ---- mula
 setTool('v');
 try{const s=localStorage.getItem('illucraft');load(s||JSON.stringify({w:800,h:600,art:''}))}catch{load(JSON.stringify({w:800,h:600,art:''}))}
 </script></body></html>
-
