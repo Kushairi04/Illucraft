@@ -1,8 +1,11 @@
+
+Index · HTML
 <!doctype html>
 <html lang="ms"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Illucraft – Editor Vektor</title>
 <meta name="theme-color" content="#12151c">
+<link rel=preconnect href="https://fonts.googleapis.com"><link rel=preconnect href="https://fonts.gstatic.com" crossorigin>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png">
 <style>
@@ -49,13 +52,18 @@ small{color:var(--m);display:block;margin-top:12px}
 <div class=r>Garisan<span><input type=color id=stroke value="#14161a"> <input type=checkbox id=snone title="Tiada garisan"></span></div>
 <div class=r>Lebar garisan<input type=number id=sw value=2 min=0 step=.5></div>
 <div class=r>Kelegapan<input type=range id=op min=0 max=1 step=.05 value=1 style="width:90px"></div>
-<div class=r>Saiz teks<input type=number id=fs value=32 min=4></div>
+<h4>Teks</h4>
+<select id=ff style="width:100%"></select>
+<div class=r><select id=fw style="width:118px"></select><label><input type=checkbox id=it> Condong</label></div>
+<div class=r>Saiz<input type=number id=fs value=32 min=4></div>
+<button id=bfont style="width:100%">+ Muat naik font sendiri</button>
+<input type=file id=ffile hidden accept=".ttf,.otf,.woff,.woff2" multiple>
 <h4>Susunan</h4>
 <div class=g><button data-a=front>Depan</button><button data-a=back>Belakang</button><button data-a=up>Naik ↑</button><button data-a=down>Turun ↓</button><button data-a=grp>Kumpul</button><button data-a=ung>Nyahkumpul</button><button data-a=dup>Pendua</button><button data-a=del>Padam</button></div>
 <h4>Eksport</h4>
 <div class=r>PNG latar putih<input type=checkbox id=pbg checked></div>
 <h4>Lapisan</h4><div id=layers></div>
-<small>V R E L P T H · Ctrl+Z/Y · Ctrl+D pendua · Ctrl+G kumpul · Enter tamat laluan pen · seret pada pen untuk lengkung · dwiklik teks untuk edit</small>
+<small>V R E L P T H · Ctrl+Z/Y · Ctrl+D pendua · Ctrl+G kumpul · Enter tamat laluan pen · seret pada pen untuk lengkung · dwiklik teks untuk edit.<br>PDF/AI tidak membenamkan font web: ia dipetakan ke Helvetica, Times atau Courier. Guna SVG atau PNG untuk font yang tepat.</small>
 </aside>
 </main>
 <script>
@@ -83,7 +91,7 @@ function restore(i){hi=i;art.innerHTML=hist[i];sel=[];save();sync()}
 const undo=()=>hi>0&&restore(hi-1),redo=()=>hi<hist.length-1&&restore(hi+1);
 const doc=()=>JSON.stringify({v:1,w:W,h:H,art:art.innerHTML});
 function save(){try{localStorage.setItem('illucraft',doc())}catch{}}
-function load(s){const d=JSON.parse(s);W=d.w;H=d.h;art.innerHTML=d.art;$('#aw').value=W;$('#ah').value=H;sel=[];hist=[art.innerHTML];hi=0;fit();sync()}
+function load(s){const d=JSON.parse(s);W=d.w;H=d.h;art.innerHTML=d.art;$('#aw').value=W;$('#ah').value=H;sel=[];hist=[art.innerHTML];hi=0;loadUsed();fit();sync()}
 function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)}
 // ---- alat
 function setTool(k){if(pen)penEnd();tool=k;document.querySelectorAll('#tools button').forEach(b=>b.classList.toggle('on',b.dataset.t===k));svg.style.cursor=k==='v'?'default':k==='h'?'grab':'crosshair'}
@@ -97,7 +105,7 @@ svg.addEventListener('pointerdown',e=>{
   if(el){if(e.shiftKey)sel=sel.includes(el)?sel.filter(x=>x!==el):[...sel,el];else if(!sel.includes(el))sel=[el];drag={k:'mv',p,ms:sel.map(getM),moved:false}}
   else{if(!e.shiftKey)sel=[];drag={k:'mq',p,c:null}}
   sync();return}
- if(tool==='t'){const s=prompt('Teks:');if(s){const q=st(),t=mk('text',{x:p.x,y:p.y,'font-size':$('#fs').value,'font-family':'Helvetica, Arial, sans-serif',fill:q.fill==='none'?'#14161a':q.fill,opacity:q.opacity});t.textContent=s;add(t)}return}
+ if(tool==='t'){const s=prompt('Teks:');if(s){const q=st(),t=mk('text',{x:p.x,y:p.y,'font-size':$('#fs').value,'font-family':stack($('#ff').value),'font-weight':$('#fw').value,'font-style':$('#it').checked?'italic':'normal',fill:q.fill==='none'?'#14161a':q.fill,opacity:q.opacity});t.textContent=s;add(t)}return}
  if(tool==='p'){penDown(p);return}
  drag={k:'dr',p,el:null}});
 svg.addEventListener('pointermove',e=>{const p=pt(e);
@@ -149,7 +157,7 @@ const P={fill:()=>$('#fnone').checked?'none':$('#fill').value,stroke:()=>$('#sno
  e.addEventListener('change',()=>sel.length&&commit())});
 function readProps(){const e=sel[0];if(!e||e.tagName==='g')return;const f=e.getAttribute('fill'),s=e.getAttribute('stroke');$('#fnone').checked=f==='none';$('#snone').checked=s==='none'||!s;
  if(/^#[0-9a-f]{6}$/i.test(f))$('#fill').value=f;if(/^#[0-9a-f]{6}$/i.test(s))$('#stroke').value=s;
- if(e.getAttribute('stroke-width'))$('#sw').value=e.getAttribute('stroke-width');$('#op').value=e.getAttribute('opacity')||1;if(e.getAttribute('font-size'))$('#fs').value=e.getAttribute('font-size')}
+ if(e.getAttribute('stroke-width'))$('#sw').value=e.getAttribute('stroke-width');$('#op').value=e.getAttribute('opacity')||1;if(e.getAttribute('font-size'))$('#fs').value=e.getAttribute('font-size');if(e.tagName==='text'){const n=(e.getAttribute('font-family')||'').split(',')[0].replace(/['"]/g,'').trim();if([...$('#ff').querySelectorAll('option')].some(o=>o.value===n)){$('#ff').value=n;fillW(n,e.getAttribute('font-weight'))}$('#it').checked=e.getAttribute('font-style')==='italic'}}
 const NM={rect:'Segi empat',ellipse:'Elips',circle:'Bulatan',line:'Garis',path:'Laluan',text:'Teks',g:'Kumpulan',polygon:'Poligon',polyline:'Poligaris'};
 function layers(){const L=$('#layers');L.innerHTML='';[...art.children].reverse().forEach(el=>{const d=document.createElement('div'),h=el.getAttribute('visibility')==='hidden',t=el.tagName.toLowerCase();d.className='ly'+(sel.includes(el)?' on':'');
  const ey=document.createElement('span');ey.className='eye';ey.textContent=h?'○':'●';ey.onclick=ev=>{ev.stopPropagation();h?el.removeAttribute('visibility'):el.setAttribute('visibility','hidden');sel=sel.filter(x=>x!==el);commit()};
@@ -157,8 +165,8 @@ function layers(){const L=$('#layers');L.innerHTML='';[...art.children].reverse(
  d.onclick=ev=>{if(ev.shiftKey)sel=sel.includes(el)?sel.filter(x=>x!==el):[...sel,el];else sel=[el];sync()};L.appendChild(d)})}
 function sync(){drawUI();readProps();layers()}
 // ---- eksport
-const svgStr=()=>`<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="${NS}" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${art.innerHTML}</svg>`;
-async function png(sc,bg){const u=URL.createObjectURL(new Blob([svgStr()],{type:'image/svg+xml'})),im=new Image();await new Promise((r,j)=>{im.onload=r;im.onerror=j;im.src=u});const c=document.createElement('canvas');c.width=W*sc;c.height=H*sc;const g=c.getContext('2d');if(bg){g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height)}g.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);return new Promise(r=>c.toBlob(r,'image/png'))}
+const svgStr=(css='')=>`<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="${NS}" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${css?`<defs><style>${css}</style></defs>`:''}${art.innerHTML}</svg>`;
+async function png(sc,bg){let css='';try{css=await fontStyle()}catch{alert('Font web tidak dapat dibenamkan (tiada internet?). PNG guna font ganti.')}const u=URL.createObjectURL(new Blob([svgStr(css)],{type:'image/svg+xml'})),im=new Image();await new Promise((r,j)=>{im.onload=r;im.onerror=j;im.src=u});const c=document.createElement('canvas');c.width=W*sc;c.height=H*sc;const g=c.getContext('2d');if(bg){g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height)}g.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);return new Promise(r=>c.toBlob(r,'image/png'))}
 const cx=document.createElement('canvas').getContext('2d'),n3=v=>+(+v).toFixed(3);
 function rgb(c){if(!c||c==='none')return null;cx.fillStyle='#000';cx.fillStyle=c;const h=cx.fillStyle;return h[0]==='#'?[1,3,5].map(i=>parseInt(h.substr(i,2),16)):h.match(/[\d.]+/g).slice(0,3).map(Number)}
 function pathOps(d){const T=d.match(/[a-zA-Z]|-?\d*\.?\d+(?:e[-+]?\d+)?/gi)||[];let i=0,c='',x=0,y=0,sx=0,sy=0,px=0,py=0,o='';const nx=()=>parseFloat(T[i++]),L=(a,b)=>`${n3(a)} ${n3(b)} l `,C=(a,b,c2,d2,e,f)=>`${[a,b,c2,d2,e,f].map(n3).join(' ')} c `;
@@ -173,13 +181,13 @@ function pathOps(d){const T=d.match(/[a-zA-Z]|-?\d*\.?\d+(?:e[-+]?\d+)?/gi)||[];
   else if(K==='A'){i+=5;x=nx()+ex;y=nx()+ey;o+=L(x,y)}else break;
   px=x;py=y}
  return o}
-function pdf(){const gs=[],al=a=>{let i=gs.indexOf(a);if(i<0)i=gs.push(a)-1;return`/G${i} gs `};let o='';const F=.5523;
+function pdf(){const gs=[],al=a=>{let i=gs.indexOf(a);if(i<0)i=gs.push(a)-1;return`/G${i} gs `};const fu=[],pf=el=>{const n=(el.getAttribute('font-family')||'').split(',')[0].replace(/['"]/g,'').trim(),f=FONTS.find(x=>x[0]===n),c=f?f[1]:'s',b=+el.getAttribute('font-weight')>=600,i=el.getAttribute('font-style')==='italic',fam=c==='f'?['Times-Roman','Times-Bold','Times-Italic','Times-BoldItalic']:c==='m'?['Courier','Courier-Bold','Courier-Oblique','Courier-BoldOblique']:['Helvetica','Helvetica-Bold','Helvetica-Oblique','Helvetica-BoldOblique'],nm=fam[(b?1:0)+(i?2:0)];let k=fu.indexOf(nm);if(k<0)k=fu.push(nm)-1;return'F'+k};let o='';const F=.5523;
  function emit(el,inh){if(el.getAttribute('visibility')==='hidden')return;const t=el.tagName.toLowerCase(),m=getM(el),g={fill:el.getAttribute('fill')??inh.fill,stroke:el.getAttribute('stroke')??inh.stroke,sw:el.getAttribute('stroke-width')??inh.sw},v=k=>+(el.getAttribute(k)||0);
   o+=`q ${m.map(n3).join(' ')} cm `;
   if(t==='g')[...el.children].forEach(c=>emit(c,g));
   else{const op=+(el.getAttribute('opacity')??1);if(op<1)o+=al(op);const f=rgb(g.fill),s=rgb(g.stroke);
    if(f)o+=f.map(x=>n3(x/255)).join(' ')+' rg ';if(s)o+=s.map(x=>n3(x/255)).join(' ')+' RG '+n3(g.sw)+' w ';
-   if(t==='text'){if(f){const fs=+el.getAttribute('font-size')||16;o+=`1 0 0 -1 ${n3(v('x'))} ${n3(v('y'))} cm BT /F1 ${fs} Tf (${el.textContent.replace(/[^\x20-\x7e]/g,'?').replace(/([\\()])/g,'\\$1')}) Tj ET `}}
+   if(t==='text'){if(f){const fs=+el.getAttribute('font-size')||16;o+=`1 0 0 -1 ${n3(v('x'))} ${n3(v('y'))} cm BT /${pf(el)} ${fs} Tf (${el.textContent.replace(/[^\x20-\x7e]/g,'?').replace(/([\\()])/g,'\\$1')}) Tj ET `}}
    else{let p='';
     if(t==='rect')p=`${v('x')} ${v('y')} ${v('width')} ${v('height')} re `;
     else if(t==='ellipse'||t==='circle'){const X=v('cx'),Y=v('cy'),a=t==='circle'?v('r'):v('rx'),b=t==='circle'?v('r'):v('ry'),k=F;p=`${n3(X+a)} ${n3(Y)} m `+[[X+a,Y+b*k,X+a*k,Y+b,X,Y+b],[X-a*k,Y+b,X-a,Y+b*k,X-a,Y],[X-a,Y-b*k,X-a*k,Y-b,X,Y-b],[X+a*k,Y-b,X+a,Y-b*k,X+a,Y]].map(q=>q.map(n3).join(' ')+' c ').join('')+'h '}
@@ -190,7 +198,7 @@ function pdf(){const gs=[],al=a=>{let i=gs.indexOf(a);if(i<0)i=gs.push(a)-1;retu
   o+='Q '}
  [...art.children].forEach(c=>emit(c,{fill:'#000',stroke:'none',sw:'1'}));
  const cs=`1 0 0 -1 0 ${n3(H)} cm `+o,gd=gs.map((a,i)=>`/G${i}<</ca ${a}/CA ${a}>>`).join('');
- const ob=['<</Type/Catalog/Pages 2 0 R>>','<</Type/Pages/Kids[3 0 R]/Count 1>>',`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${n3(W)} ${n3(H)}]/Contents 4 0 R/Resources<</Font<</F1 5 0 R>>/ExtGState<<${gd}>>>>>>`,`<</Length ${cs.length}>>\nstream\n${cs}\nendstream`,'<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>'];
+ const ob=['<</Type/Catalog/Pages 2 0 R>>','<</Type/Pages/Kids[3 0 R]/Count 1>>',`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${n3(W)} ${n3(H)}]/Contents 4 0 R/Resources<</Font<<${fu.map((_,i)=>`/F${i} ${5+i} 0 R`).join('')}>>/ExtGState<<${gd}>>>>>>`,`<</Length ${cs.length}>>\nstream\n${cs}\nendstream`,...fu.map(n=>`<</Type/Font/Subtype/Type1/BaseFont/${n}/Encoding/WinAnsiEncoding>>`)];
  let out='%PDF-1.4\n',off=[];ob.forEach((b,i)=>{off.push(out.length);out+=`${i+1} 0 obj\n${b}\nendobj\n`});const xr=out.length;
  out+=`xref\n0 ${ob.length+1}\n0000000000 65535 f \n`+off.map(q=>String(q).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<</Size ${ob.length+1}/Root 1 0 R>>\nstartxref\n${xr}\n%%EOF`;
  return new Blob([out],{type:'application/pdf'})}
@@ -203,7 +211,7 @@ async function impSvg(f){const d=new DOMParser().parseFromString(await f.text(),
  const vb=(d.getAttribute('viewBox')||'').split(/[\s,]+/).map(Number);
  if(!art.children.length){W=vb[2]||parseFloat(d.getAttribute('width'))||W;H=vb[3]||parseFloat(d.getAttribute('height'))||H;$('#aw').value=Math.round(W);$('#ah').value=Math.round(H)}
  const ad=[];[...d.children].forEach(c=>{if(/^(defs|style|title|desc|metadata|script)$/i.test(c.tagName))return;const n=document.importNode(c,true);art.appendChild(n);try{const k=n.transform.baseVal.consolidate();if(k){const m=k.matrix;setM(n,[m.a,m.b,m.c,m.d,m.e,m.f])}}catch{}ad.push(n)});
- sel=ad;commit();fit()}
+ sel=ad;loadUsed();commit();fit()}
 $('#bn').onclick=()=>confirm('Mulakan dokumen baru? Kerja semasa akan hilang.')&&load(JSON.stringify({w:800,h:600,art:''}));
 $('#bo').onclick=()=>$('#fo').click();$('#bi').onclick=()=>$('#fi').click();
 $('#fo').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)try{load(await f.text())}catch{alert('Fail projek tidak sah.')}};
@@ -226,6 +234,39 @@ addEventListener('resize',view);
 let dp;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$('#inst').hidden=false});
 $('#inst').onclick=async()=>{if(dp){dp.prompt();await dp.userChoice;dp=null;$('#inst').hidden=true}};
 if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
+// ---- font
+const FB={s:'sans-serif',f:'serif',d:'sans-serif',h:'cursive',m:'monospace'},CAT={s:'Sans-serif moden',f:'Serif',d:'Paparan dan tajuk',h:'Tulisan tangan',m:'Monospace'},LD=new Set(),CUS={};
+const WN={300:'Ringan',400:'Biasa',500:'Sederhana',600:'Separuh tebal',700:'Tebal',800:'Lebih tebal'};
+const W6=[300,400,500,600,700,800],FONTS=[['Inter','s',W6],['Geist','s',W6],['Plus Jakarta Sans','s',W6],['Bricolage Grotesque','s',W6],['Instrument Sans','s',[400,500,600,700]],['Figtree','s',W6],['Manrope','s',W6],['Outfit','s',W6],['Sora','s',W6],['Space Grotesk','s',[300,400,500,600,700]],['DM Sans','s',[300,400,500,600,700]],['Lexend','s',[300,400,500,600,700]],['Poppins','s',W6],['Montserrat','s',W6],['Arial','s',[400,700],1],['Verdana','s',[400,700],1],
+['Fraunces','f',W6],['Instrument Serif','f',[400]],['Playfair Display','f',[400,500,600,700,800]],['DM Serif Display','f',[400]],['Lora','f',[400,500,600,700]],['Merriweather','f',[300,400,700]],['Georgia','f',[400,700],1],['Times New Roman','f',[400,700],1],
+['Unbounded','d',W6],['Syne','d',[400,500,600,700,800]],['Bebas Neue','d',[400]],['Anton','d',[400]],['Righteous','d',[400]],
+['Pacifico','h',[400]],['Caveat','h',[400,500,600,700]],['Dancing Script','h',[400,500,600,700]],['Permanent Marker','h',[400]],
+['Geist Mono','m',[300,400,500,600,700]],['JetBrains Mono','m',W6],['Space Mono','m',[400,700]],['Courier New','m',[400,700],1]];
+const stack=n=>{const f=FONTS.find(x=>x[0]===n);return`'${n}', ${FB[f?f[1]:'s']}`};
+const fam1=el=>(el.getAttribute('font-family')||'').split(',')[0].replace(/['"]/g,'').trim();
+const gUrl=(n,ws)=>`https://fonts.googleapis.com/css2?family=${n.replace(/ /g,'+')}:wght@${[...ws].sort((a,b)=>a-b).join(';')}&display=swap`;
+function loadFont(n){const f=FONTS.find(x=>x[0]===n);if(!f||f[3]||LD.has(n))return;LD.add(n);const l=document.createElement('link');l.rel='stylesheet';l.href=gUrl(n,f[2]);l.onload=()=>setTimeout(sync,400);document.head.appendChild(l)}
+function loadUsed(){art.querySelectorAll('text').forEach(t=>loadFont(fam1(t)))}
+function fillW(n,keep){const f=FONTS.find(x=>x[0]===n),ws=f?f[2]:[400,700],w=$('#fw');w.innerHTML='';ws.forEach(v=>w.append(new Option(`${v} ${WN[v]||''}`,v)));w.value=ws.includes(+keep)?+keep:ws.includes(400)?400:ws[0]}
+function applyText(){const t=sel.flatMap(x=>x.tagName==='g'?[...x.querySelectorAll('text')]:x.tagName==='text'?[x]:[]);t.forEach(el=>{el.setAttribute('font-family',stack($('#ff').value));el.setAttribute('font-weight',$('#fw').value);el.setAttribute('font-style',$('#it').checked?'italic':'normal')});if(t.length)drawUI();return t.length>0}
+const ffS=$('#ff');for(const c in CAT){const g=document.createElement('optgroup');g.label=CAT[c];FONTS.filter(f=>f[1]===c).forEach(f=>g.append(new Option(f[0]+(f[3]?' (sistem)':''),f[0])));ffS.append(g)}
+const cg=document.createElement('optgroup');cg.id='cg';cg.label='Font saya';ffS.append(cg);ffS.value='Inter';fillW('Inter',400);loadFont('Inter');
+ffS.addEventListener('change',()=>{const n=ffS.value;loadFont(n);fillW(n,$('#fw').value);applyText()&&commit()});
+$('#fw').addEventListener('change',()=>applyText()&&commit());$('#it').addEventListener('change',()=>applyText()&&commit());
+const rd=f=>new Promise(r=>{const x=new FileReader();x.onload=()=>r(x.result);x.readAsDataURL(f)});
+const idb=()=>new Promise((r,j)=>{const q=indexedDB.open('illucraft',1);q.onupgradeneeded=()=>q.result.createObjectStore('fonts',{keyPath:'name'});q.onsuccess=()=>r(q.result);q.onerror=j});
+async function idbPut(o){(await idb()).transaction('fonts','readwrite').objectStore('fonts').put(o)}
+async function idbAll(){const d=await idb();return new Promise(r=>{const q=d.transaction('fonts').objectStore('fonts').getAll();q.onsuccess=()=>r(q.result)})}
+async function addCustom(name,uri,pick){const f=new FontFace(name,`url(${uri})`);await f.load();document.fonts.add(f);CUS[name]=uri;if(![...cg.children].some(o=>o.value===name))cg.append(new Option(name,name));if(pick){ffS.value=name;fillW(name,400);applyText()&&commit()}}
+$('#bfont').onclick=()=>$('#ffile').click();
+$('#ffile').onchange=async e=>{for(const f of e.target.files){const uri=await rd(f),name=f.name.replace(/\.[^.]+$/,'').replace(/[^\w ]+/g,' ').trim()||'Font saya';try{await addCustom(name,uri,true);await idbPut({name,uri})}catch{alert('Font "'+f.name+'" tidak dapat dibaca.')}}e.target.value=''};
+idbAll().then(a=>a.forEach(o=>addCustom(o.name,o.uri))).catch(()=>{});
+async function fontStyle(){let css='';const U={};art.querySelectorAll('text').forEach(t=>{const n=fam1(t);(U[n]=U[n]||new Set()).add(+t.getAttribute('font-weight')||400)});
+ for(const n in U){if(CUS[n]){css+=`@font-face{font-family:'${n}';src:url(${CUS[n]})}`;continue}
+  const f=FONTS.find(x=>x[0]===n);if(!f||f[3])continue;let ws=[...U[n]].filter(w=>f[2].includes(w));if(!ws.length)ws=[f[2].includes(400)?400:f[2][0]];
+  const t=await(await fetch(gUrl(n,ws))).text();
+  for(const b of t.split('/*').filter(b=>/^\s*latin(-ext)?\s*\*\//.test(b))){let c='/*'+b;for(const m of[...c.matchAll(/url\((https:[^)]+)\)/g)])c=c.replace(m[1],await rd(await(await fetch(m[1])).blob()));css+=c}}
+ return css}
 // ---- mula
 setTool('v');
 try{const s=localStorage.getItem('illucraft');load(s||JSON.stringify({w:800,h:600,art:''}))}catch{load(JSON.stringify({w:800,h:600,art:''}))}
